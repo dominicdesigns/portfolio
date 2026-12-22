@@ -18,8 +18,8 @@ export default function WorkPage() {
         <div className={styles.content}>
           <h1 className={styles.title}>Selected work.</h1>
           <div className={styles.grid}>
-            {WORK.map((c) => (
-              <ProjectCard key={c.slug} c={c} />
+            {WORK.map((c, i) => (
+              <ProjectCard key={c.slug} c={c} priority={i === 0} />
             ))}
           </div>
         </div>

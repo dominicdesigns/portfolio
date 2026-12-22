@@ -9,13 +9,19 @@ const CARD = "(max-width: 767.98px) calc(100vw - 48px), 488px";
 /* Port of the Framer component "Card/Project". On desktop, hovering the card
    turns the media grey and brings up an arrow button; hovering the button
    shows a "View case study" tooltip under it. */
-export default function ProjectCard({ c, media }: { c: WorkCard; media?: WorkMedia }) {
+export default function ProjectCard({ c, media, priority }: { c: WorkCard; media?: WorkMedia; priority?: boolean }) {
   const m = media ?? c.media;
+  /* 1080px covers the 488px card on 2x screens (and full-width phones), so the still frame stays sharp */
+  const poster = m.kind === "video" ? posterUrl(m.poster, 1080) : undefined;
   return (
     <Link href={`/${c.slug}`} className={styles.card}>
       <div className={styles.media}>
         {m.kind === "video" ? (
-          <video src={m.src} poster={posterUrl(m.poster, 640)} autoPlay loop muted playsInline preload="auto" aria-hidden="true" />
+          <>
+            {/* the first card's still frame is what people see first: fetch it before anything else */}
+            {priority && poster && <link rel="preload" as="image" href={poster} fetchPriority="high" />}
+            <video src={m.src} poster={poster} autoPlay loop muted playsInline preload="auto" aria-hidden="true" />
+          </>
         ) : (
           // through the image optimizer, except the animated GIF which passes through as is
           <picture>
