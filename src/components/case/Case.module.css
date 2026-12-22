@@ -1,0 +1,696 @@
+/* Case study pages. Values measured from the live Framer pages. */
+
+/* ---------- page frame ---------- */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 80px;
+  padding: 40px 40px 48px; /* +8px: the live footer's bottom padding */
+}
+
+.page > * {
+  width: 100%;
+  max-width: 1024px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 42px;
+  padding-bottom: 80px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- type ---------- */
+
+.title,
+.statement {
+  margin: 0;
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 500;
+  letter-spacing: -1.44px;
+  color: var(--ink);
+}
+
+.h3 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.24px;
+  color: var(--ink);
+}
+
+.h4 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--ink);
+}
+
+.lead {
+  margin: 0;
+  font-size: 20px;
+  line-height: 30px;
+  font-weight: 400;
+  letter-spacing: -0.3px;
+  color: var(--muted);
+}
+
+.body {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: -0.16px;
+  color: var(--muted);
+}
+
+.ink {
+  color: var(--ink);
+}
+
+.label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variation-settings: normal;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.48px;
+  text-transform: uppercase;
+  color: #006e9c; /* Framer token db33a0d8: the same blue in light and dark */
+}
+
+.title strong,
+.statement strong,
+.h3 strong,
+.h4 strong,
+.lead strong,
+.body strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.divider {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 12px;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+}
+
+.back svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.heroMain {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.heroTop {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--tp, 0px) 0;
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.16px;
+  color: var(--muted);
+}
+
+.dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 14px;
+  background: var(--muted);
+}
+
+.heroMedia {
+  padding: 1px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.heroInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 42px;
+}
+
+.heroInfoCompact {
+  gap: 24px;
+}
+
+.meta {
+  display: flex;
+  gap: 32px;
+  margin: 0;
+}
+
+.metaItem {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.metaItem dd {
+  margin: 0;
+}
+
+/* ---------- quick summary ---------- */
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+}
+
+.summaryCell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: var(--bg);
+}
+
+.summaryCell:first-child {
+  padding-left: 0;
+}
+
+.summaryCell:last-child {
+  padding-right: 0;
+}
+
+/* ---------- key signals ---------- */
+
+.signals {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.signalList,
+.cardGrid,
+.process {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signalList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.signal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 26px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--card-line);
+}
+
+.signalText {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.iconTile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--card-line);
+  color: var(--tile-ink);
+}
+
+.iconTile svg {
+  display: block;
+}
+
+/* ---------- features (media pairs) ---------- */
+
+.features {
+  display: flex;
+  gap: 64px;
+}
+
+.feature {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.featureText {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.featureCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- quote ---------- */
+
+.quote {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 32px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--card-line);
+}
+
+.quoteKicker {
+  margin: 0;
+  font-size: 20px;
+  line-height: 30px;
+  letter-spacing: -0.3px;
+  color: #006e9c;
+}
+
+/* ---------- card grid ---------- */
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--card-line),
+    0 1px 2px rgba(28, 22, 36, 0.04),
+    0 12px 32px -16px rgba(28, 22, 36, 0.1);
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ---------- process ---------- */
+
+.process {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 12px 40px 42px;
+}
+
+.step {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.stepRight {
+  justify-content: flex-end;
+}
+
+.stepCard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 614px;
+  max-width: 100%;
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--card-line);
+}
+
+.stepNo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 100px;
+  background: var(--line);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.24px;
+  color: var(--muted);
+}
+
+.stepText {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.processWide {
+  gap: 52px;
+  padding: 0;
+}
+
+.processWide .stepCard {
+  width: 666px;
+}
+
+/* ---------- media sections, impact, lists ---------- */
+
+.contentLoose {
+  gap: 56px;
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.mediaSection {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.mediaHead {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.impactGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.impact {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--card-line);
+}
+
+.impactValue {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.24px;
+  color: #006e9c;
+}
+
+.impactValue strong {
+  font-weight: 700;
+}
+
+.list {
+  margin: 0;
+  padding: 0 0 0 24.5px;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 30px;
+}
+
+/* ---------- see next ---------- */
+
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: 42px;
+}
+
+.nextTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 24px;
+  line-height: 36px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  color: var(--ink);
+}
+
+.nextTitle svg {
+  display: block;
+  flex: none;
+}
+
+.nextGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 54px;
+}
+
+.vTab,
+.vPhone {
+  display: none;
+}
+
+/* ---------- tablet ---------- */
+
+@media (max-width: 767.98px) {
+  .page {
+    padding: 32px 32px 40px;
+  }
+
+  /* the live page's section spacing is uneven below desktop: 48 after the summary, 16 before the closing image */
+  .afterSummary {
+    margin-top: 16px;
+  }
+
+  .closing {
+    margin-top: -16px;
+  }
+
+  .content {
+    gap: 32px;
+    padding-bottom: 40px;
+  }
+
+  .title,
+  .statement {
+    line-height: 40px;
+  }
+
+  .hero {
+    gap: 16px;
+  }
+
+  .heroMain {
+    gap: 24px;
+  }
+
+  .heroTop {
+    padding: var(--tp-m, 0px) 0;
+  }
+
+  .heroMedia,
+  .heroMedia > div > div {
+    border-radius: 10px;
+  }
+
+  .heroInfoCompact {
+    gap: 16px;
+  }
+
+  .meta {
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .metaItem {
+    flex-direction: row;
+    gap: 4px;
+  }
+
+  .metaItem > * {
+    flex: 1 0 0;
+    min-width: 0;
+  }
+
+  .summaryGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summaryCell,
+  .summaryCell:first-child,
+  .summaryCell:last-child {
+    padding: 24px 0;
+  }
+
+  .summaryCell p + p {
+    font-size: 20px;
+    line-height: 30px;
+    letter-spacing: -0.3px;
+  }
+
+  .tightTablet {
+    gap: 16px !important;
+  }
+
+  .signalList {
+    gap: 24px;
+  }
+
+  .features {
+    flex-direction: column;
+    gap: 64px;
+  }
+
+  .cardGrid {
+    align-items: center;
+  }
+
+  .process {
+    gap: 20px;
+    padding: 24px 0 42px;
+  }
+
+  .stepCard,
+  .processWide .stepCard {
+    width: 100%;
+  }
+
+  .processWide {
+    gap: 52px;
+    padding: 0;
+  }
+
+  .nextGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vDesk {
+    display: none;
+  }
+
+  .vTab {
+    display: inline;
+  }
+}
+
+/* tablet only: Lisk's live layout pulls "The process" up under the home image and tightens its heading */
+@media (min-width: 480px) and (max-width: 767.98px) {
+  .liskProcess {
+    margin-top: -66px;
+  }
+
+  .liskProcessHead {
+    gap: 42px !important;
+  }
+}
+
+/* ---------- phone ---------- */
+
+@media (max-width: 479.98px) {
+  .page {
+    padding: 24px 24px 32px;
+  }
+
+  .title,
+  .statement {
+    font-size: 32px;
+    line-height: 36px;
+  }
+
+  .cardGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .process:not(.processWide) {
+    padding-top: 16px;
+  }
+
+  .impactGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vTab {
+    display: none;
+  }
+
+  .vPhone {
+    display: inline;
+  }
+}

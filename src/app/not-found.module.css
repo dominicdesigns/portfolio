@@ -1,0 +1,92 @@
+/* header top, footer bottom, the message centred between them (as live) */
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: 40px 40px 48px; /* +8px: the live footer's bottom padding */
+}
+
+.bar {
+  width: 100%;
+  max-width: 1024px;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 800px;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.text {
+  margin: 16px 0 0;
+  font-size: 20px;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+  color: var(--muted);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  margin-top: 32px;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: var(--track);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .page {
+    padding: 32px 32px 40px;
+  }
+
+  .title {
+    line-height: 40px;
+  }
+
+  .button {
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .page {
+    padding: 24px 24px 32px;
+  }
+
+  .title {
+    font-size: 32px;
+    line-height: 36px;
+  }
+}

@@ -1,0 +1,155 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.media {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  aspect-ratio: 4 / 3;
+  filter: grayscale(0);
+  transition: filter 0.25s cubic-bezier(0.12, 0.23, 0.5, 1);
+}
+
+.media picture {
+  display: contents;
+}
+
+.media video,
+.media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* the round arrow button: rises from 53% to the centre and fades in */
+.button {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  z-index: 1;
+  display: none;
+  padding: 12px;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition:
+    top 0.25s cubic-bezier(0.12, 0.23, 0.5, 1),
+    opacity 0.25s cubic-bezier(0.12, 0.23, 0.5, 1);
+}
+
+.button svg {
+  display: block;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* "View case study", directly under the button while the button is hovered */
+.tip {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  border-radius: 10px;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+  transform: translateX(-50%) scale(0.96);
+  transform-origin: 50% 0;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.tipInner {
+  display: block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--track);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+  /* live uses Inter's text cut here, not the display cut the rest of the site inherits */
+  font-variation-settings: normal;
+  font-optical-sizing: none;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .button {
+    display: flex;
+  }
+
+  .card:hover .media {
+    filter: grayscale(1);
+  }
+
+  .card:hover .button {
+    top: 50%;
+    opacity: 1;
+  }
+
+  .button:hover .tip {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 8px;
+}
+
+.name {
+  margin: 0;
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: -0.16px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media,
+  .button,
+  .tip {
+    transition: none;
+  }
+}

@@ -1,0 +1,113 @@
+.case {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  color: var(--ink);
+}
+
+.headline {
+  color: var(--muted);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.description {
+  color: var(--muted);
+}
+
+.impact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--ink);
+}
+
+.icon {
+  flex: none;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon .fill {
+  fill: var(--ink);
+  fill-opacity: 0.3;
+  stroke: none;
+}
+
+.meta {
+  display: flex;
+  gap: 40px;
+  margin: 16px 0 0;
+}
+
+.metaItem {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.metaItem dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.label {
+  color: var(--muted);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin-top: 24px;
+  padding: 0 12px 0 16px;
+  border-radius: 18px;
+  background: var(--track);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 30px rgba(255, 255, 255, 0),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06),
+    0 4px 12px -6px rgba(0, 0, 0, 0.18);
+  transition: box-shadow 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    box-shadow:
+      inset 0 0 0 30px rgba(255, 255, 255, 0.1),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+      0 1px 2px 0 rgba(0, 0, 0, 0.06),
+      0 4px 12px -6px rgba(0, 0, 0, 0.18);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .case {
+    gap: 32px;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .case {
+    gap: 24px;
+  }
+}

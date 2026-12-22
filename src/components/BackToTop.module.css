@@ -1,0 +1,67 @@
+/* Same values as the live Framer component (Motion/BackToTop.tsx) */
+.btt {
+  position: fixed;
+  z-index: 30;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  margin: 0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: var(--track);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 4px 12px -6px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s cubic-bezier(0.32, 0.72, 0, 1),
+    bottom 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+    background-color 0.25s cubic-bezier(0.44, 0, 0.56, 1),
+    border-color 0.25s cubic-bezier(0.44, 0, 0.56, 1);
+}
+
+.on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.btt svg {
+  display: block;
+  transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (hover: hover) {
+  .btt:hover {
+    background: var(--surface);
+    border-color: transparent;
+  }
+
+  .btt:hover svg {
+    transform: translateY(-2px);
+  }
+}
+
+.btt:active {
+  transform: scale(0.95);
+}
+
+.btt:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btt,
+  .btt svg {
+    transition: none;
+  }
+}

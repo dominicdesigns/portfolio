@@ -1,0 +1,149 @@
+/* Values match the live Framer dock (Floating Dock Wrapper + Desktop dock), measured in the browser. */
+
+.wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transform-origin: 50% 100%;
+  will-change: opacity, transform;
+  backface-visibility: hidden;
+  /* enter: a soft spring pop (rise + grow), the fade slightly ahead of it */
+  transition:
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1) 80ms,
+    transform 900ms cubic-bezier(0.22, 1.2, 0.36, 1) 80ms;
+  transition:
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1) 80ms,
+    transform 900ms
+      linear(
+        0 0%, 0.0312 2.27273%, 0.1091 4.54545%, 0.2141 6.81818%, 0.3313 9.09091%, 0.45 11.3636%,
+        0.5627 13.6364%, 0.6647 15.9091%, 0.7535 18.1818%, 0.8281 20.4545%, 0.8888 22.7273%, 0.9365 25%,
+        0.9725 27.2727%, 0.9985 29.5455%, 1.0163 31.8182%, 1.0274 34.0909%, 1.0333 36.3636%,
+        1.0353 38.6364%, 1.0346 40.9091%, 1.0322 43.1818%, 1.0286 45.4545%, 1.0245 47.7273%, 1.0203 50%,
+        1.0162 52.2727%, 1.0125 54.5455%, 1.0093 56.8182%, 1.0066 59.0909%, 1.0043 61.3636%,
+        1.0025 63.6364%, 1.0012 65.9091%, 1.0002 68.1818%, 0.9995 70.4545%, 0.9991 72.7273%,
+        0.9989 75%, 0.9988 77.2727%, 0.9988 79.5455%, 0.9988 81.8182%, 0.999 84.0909%, 0.9991 86.3636%,
+        0.9993 88.6364%, 0.9994 90.9091%, 0.9995 93.1818%, 0.9996 95.4545%, 0.9998 97.7273%, 1 100%
+      )
+      80ms;
+}
+
+/* exit: a quick, quiet dip so it never competes with the content */
+.hidden {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0) scale(0.92);
+  transition:
+    opacity 200ms cubic-bezier(0.4, 0, 1, 1),
+    transform 240ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+.dock {
+  display: flex;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 30px;
+  background: var(--track);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.18);
+  pointer-events: auto;
+}
+
+.item {
+  position: relative;
+  width: 52px;
+  height: 44px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s cubic-bezier(0.44, 0, 0.56, 1);
+}
+
+.current {
+  color: var(--ink);
+}
+
+.knob {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 30px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(0, 0, 0, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.1),
+    0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.icon {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.icon svg {
+  display: block;
+}
+
+/* the label above each icon: a desktop hover aid only, never on touch screens */
+.label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s cubic-bezier(0.44, 0, 0.56, 1);
+}
+
+.label span {
+  display: block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--track);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0.13px;
+  font-variation-settings: "opsz" 14;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:not(.current):hover {
+    background: rgba(18, 18, 18, 0.1);
+  }
+
+  :global(html[data-theme="dark"]) .item:not(.current):hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .item:hover .label,
+  .item:focus-visible .label {
+    opacity: 1;
+  }
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap,
+  .hidden,
+  .item,
+  .label {
+    transition: none;
+  }
+}

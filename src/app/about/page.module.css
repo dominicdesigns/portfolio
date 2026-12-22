@@ -1,0 +1,346 @@
+/* Sizes and gaps measured on the live About page at 1280, 600 and 375px. */
+
+/* Desktop (768px and up) */
+.header {
+  display: flex;
+  justify-content: center;
+  padding: 40px 40px 64px;
+}
+
+.headerInner {
+  width: 100%;
+  max-width: 1024px;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 64px;
+  padding: 0 40px 48px; /* +8px: the live footer's bottom padding */
+}
+
+.container > * {
+  width: 100%;
+  max-width: 1024px;
+}
+
+.text {
+  color: var(--muted);
+}
+
+/* intro */
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.title {
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.hello {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.subtitle {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.24px;
+  color: var(--ink);
+}
+
+.place {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fan {
+  width: 540px;
+  max-width: 100%;
+}
+
+.fanMobile {
+  display: none;
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.focus {
+  padding-bottom: 16px;
+}
+
+/* my workflow */
+.workflow {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.workflowRow {
+  display: flex;
+  align-items: center;
+  gap: 64px;
+}
+
+.copy,
+.kit {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 12px;
+}
+
+.heading {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.24px;
+  color: var(--ink);
+}
+
+.copyBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+/* same button as "View case study" on Home */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px 0 16px;
+  border-radius: 18px;
+  background: var(--track);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 30px rgba(255, 255, 255, 0),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06),
+    0 4px 12px -6px rgba(0, 0, 0, 0.18);
+  transition: box-shadow 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    box-shadow:
+      inset 0 0 0 30px rgba(255, 255, 255, 0.1),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+      0 1px 2px 0 rgba(0, 0, 0, 0.06),
+      0 4px 12px -6px rgba(0, 0, 0, 0.18);
+  }
+}
+
+/* experience */
+.experience {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.jobs {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.job {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.period {
+  flex: none;
+  width: 130px;
+  color: var(--muted);
+}
+
+.jobBody {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+}
+
+.company {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.company img {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+}
+
+/* tools + personal */
+.lower {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 42px;
+  padding-bottom: 80px;
+}
+
+.toolGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 320px);
+  gap: 56px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+}
+
+.tool img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.tool h4 {
+  margin-bottom: 2px;
+  color: var(--ink);
+}
+
+.personal,
+.personalHead {
+  display: flex;
+  flex-direction: column;
+}
+
+.personal {
+  gap: 24px;
+}
+
+.personalHead {
+  gap: 16px;
+}
+
+/* Tablet */
+@media (max-width: 767.98px) {
+  .header {
+    padding: 32px 32px 64px;
+  }
+
+  .container {
+    gap: 80px;
+    padding: 0 32px 40px;
+  }
+
+  .title {
+    line-height: 40px;
+  }
+
+  .fan {
+    width: 100%;
+  }
+
+  .fanDesktop {
+    display: none;
+  }
+
+  .fanMobile {
+    display: block;
+  }
+
+  .workflowRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 56px;
+  }
+
+  .copy {
+    padding-top: 20px;
+  }
+
+  .experience {
+    gap: 32px;
+  }
+
+  .jobs {
+    gap: 48px;
+  }
+
+  .job {
+    flex-direction: column;
+  }
+
+  .tools {
+    gap: 32px;
+    padding-bottom: 40px;
+  }
+
+  .toolGrid {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+}
+
+/* Phone */
+@media (max-width: 479.98px) {
+  .header {
+    padding: 24px 24px 64px;
+  }
+
+  .container {
+    padding: 0 24px 32px;
+  }
+
+  .title {
+    font-size: 32px;
+    line-height: 36px;
+  }
+
+  .workflowRow {
+    gap: 72px;
+  }
+}

@@ -1,0 +1,69 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 32px;
+  padding: 6px 12px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: var(--track);
+  white-space: nowrap;
+}
+
+.text {
+  font-family: "Inter Display", Inter, sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+  white-space: pre;
+}
+
+.letter {
+  display: inline-block;
+  position: relative;
+  color: var(--muted);
+}
+
+.hl {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  opacity: 0;
+  animation-name: lct-wave;
+  animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  animation-iteration-count: infinite;
+}
+
+@keyframes lct-wave {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl {
+    animation: none !important;
+  }
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

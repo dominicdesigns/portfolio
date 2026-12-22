@@ -1,0 +1,60 @@
+/* spacing matches the live site: items are 16px apart (8px on phone),
+   with an invisible 7.69px spacer between each one */
+.footer {
+  --gap: 16px;
+  --spacer: 7.69px;
+
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  width: 100%;
+}
+
+.copy {
+  color: var(--muted);
+}
+
+.dot {
+  width: var(--spacer);
+  height: 16px;
+}
+
+.social {
+  display: flex;
+  gap: calc(var(--gap) * 2 + var(--spacer));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.social li {
+  display: block;
+  height: 16px;
+}
+
+.social a {
+  display: block;
+  color: var(--ink);
+}
+
+@media (max-width: 767.98px) {
+  .footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .dot {
+    display: none;
+  }
+
+  .social {
+    gap: calc(16px * 2 + var(--spacer));
+  }
+}
+
+@media (max-width: 479.98px) {
+  .social {
+    gap: calc(8px * 2 + var(--spacer));
+  }
+}

@@ -1,0 +1,28 @@
+/* measured on the live site: ~0.4s ease-out, opacity and a 16px rise together */
+.reveal {
+  opacity: 0;
+  transform: perspective(1200px) translateY(16px);
+  transition:
+    opacity 0.4s cubic-bezier(0.33, 1, 0.68, 1),
+    transform 0.4s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* no script: show it right away */
+@media (scripting: none) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transition: opacity 0.2s linear;
+    transform: none;
+  }
+}

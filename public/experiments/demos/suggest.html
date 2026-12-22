@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script>window.__XPQ="__XPQS__"</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event Suggestion · playground</title>
+<style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:root{--bg:#0E0B16;--in:#2A2536;--glass:rgba(44,40,56,.72);--gl:rgba(255,255,255,.08);--sub:#A29DB0;--vio:#8B5CF6;--green:#34C759;
+  --spring:cubic-bezier(.22,1.18,.36,1);--soft:cubic-bezier(.25,1.05,.4,1);--out:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#0B0A10;font-family:'SF Pro Text',-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:#fff;overflow:hidden}
+.stage{position:fixed;inset:0;padding-bottom:64px;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 20%,#1D1A28 0%,#110F17 60%,#09080C 100%)}
+.phone{width:417px;height:876px;border-radius:66px;background:#0A0A0A;padding:12px;box-shadow:0 0 0 2px #2a2a2e inset,0 0 0 1.5px rgba(255,255,255,.1),0 50px 90px -40px rgba(0,0,0,.7)}
+.screen{position:relative;width:393px;height:852px;border-radius:54px;overflow:hidden;background:var(--bg);isolation:isolate}
+.island{position:absolute;top:11px;left:50%;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;z-index:80}
+.chat{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#0B0A12 0%,#100C17 45%,#160D12 100%);transition:filter 1s ease,transform 1.2s var(--soft)}
+/* Telegram's default wallpaper: line work taken from your own Telegram screenshot, recoloured violet → warm brown like the app.
+   kept faint and a hair soft so the chat bubbles stay the sharpest thing on screen */
+.chat::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#5A4FB4 0%,#6B4C9C 45%,#8A4E46 100%);
+  -webkit-mask:url(/experiments/demos/ZcVepU30fUyLPGL6HQp6YxBvE.png) 0 0/393px 852px no-repeat;mask:url(/experiments/demos/ZcVepU30fUyLPGL6HQp6YxBvE.png) 0 0/393px 852px no-repeat;opacity:var(--wp,.5);filter:blur(.35px)}
+.chat>*{position:relative}
+body.nowp .chat::before{display:none}
+.sb{display:flex;align-items:center;gap:154px;padding:21px 24px 19px;height:62px;flex:none}
+.sbc{flex:1 1 0%;display:flex;justify-content:center;align-items:center}
+.sb b{font:600 17px/22px 'SF Pro Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums;display:inline-flex}
+.slot{position:relative;display:inline-block;overflow:hidden;height:22px;line-height:22px}
+.slot span{display:block;transition:transform .5s var(--out),opacity .35s ease}
+.slot span+span{position:absolute;left:0;top:0}
+.slot .in{transform:translateY(70%);opacity:0}.slot .out{transform:translateY(-70%);opacity:0}
+.glass{background:var(--glass);border:1px solid var(--gl);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:52px;flex:none;position:relative;z-index:2}
+.circ{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;flex:none}
+.tp{height:44px;padding:0 20px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:170px}
+.tp b{font-size:16px;font-weight:600;line-height:20px}
+.tp span{font-size:12px;line-height:16px;color:var(--sub);height:16px;transition:opacity .25s ease}
+.tp span.typ{color:#B9A0FF}
+.gav{background:linear-gradient(180deg,#A78BFA,#7C4DEB);font-weight:600;font-size:16px}
+/* clipped at the top only: a new message rises from behind the glass composer like in the app, instead of being cut off at the thread's edge */
+.thread{flex:1;min-height:0;clip-path:inset(0 -24px -96px -24px);display:flex;flex-direction:column;justify-content:flex-end;padding:8px 8px 24px}
+.col{display:grid;grid-template-rows:0fr}
+.col>div{min-height:0;overflow:hidden}
+.col.on{grid-template-rows:1fr}
+.thread>*,.chip{will-change:transform}
+.pad{padding-top:8px}
+.item{transform:translateY(18px) scale(.97);opacity:0;filter:blur(3px);transition:transform .9s var(--spring),opacity .5s ease,filter .5s ease;transform-origin:var(--o,50% 100%)}
+.col.on .item{transform:none;opacity:1;filter:none}
+.day{padding:3px 10px;border-radius:12px;background:var(--glass);font-size:13px;line-height:18px;font-weight:600;margin:0 auto 8px;width:max-content}
+.them{display:flex;align-items:flex-end;gap:8px}
+.av{width:36px;height:36px;border-radius:18px;flex:none;display:grid;place-items:center;font-size:14px;font-weight:600}
+.bub{max-width:270px;padding:6px 12px;border-radius:18px 18px 18px 6px;background:var(--in);font-size:16px;line-height:21px}
+.bub b{display:block;font-size:14px;line-height:18px;font-weight:600}
+.bub .ln{display:flex;align-items:flex-end;gap:8px}
+small{font-size:11px;line-height:14px;color:var(--sub);flex:none}
+.poll{flex:1;max-width:none;padding:8px 12px;display:flex;flex-direction:column;gap:12px}
+.poll h4{font-size:16px;font-weight:600;line-height:21px;margin-top:2px}
+.poll .fr{font-size:13px;line-height:17px;color:var(--sub)}
+.op{display:flex;gap:8px}.op>i{width:36px;flex:none;text-align:right;font-style:normal;font-size:14px;font-weight:700;line-height:20px}
+.op>div{flex:1;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:20px}
+.op u{display:block;height:4px;border-radius:2px;background:rgba(162,157,176,.55)}
+.op.w u{background:var(--vio)}.op.w>div>span{font-weight:500;display:flex;align-items:center;gap:6px}
+.ck{width:16px;height:16px;border-radius:8px;background:var(--vio);display:grid;place-items:center}
+.pf{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub)}
+.me{margin-left:auto;max-width:300px;padding:7px 12px 6px;border-radius:18px 18px 6px 18px;background:linear-gradient(180deg,#9668F7,#7C4DEB);font-size:16px;line-height:21px}
+.me .mf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;min-height:22px}
+.me small{color:rgba(255,255,255,.72);display:flex;align-items:center;gap:3px;margin-left:auto}
+/* reactions sit inside the bubble, Telegram style; each opens its own space */
+.reacts{display:flex}
+.rxw{display:grid;grid-template-columns:0fr}
+.rxw>div{min-width:0;overflow:visible;display:flex}
+.rxw.on{grid-template-columns:1fr}
+.rxw+.rxw>div{padding-left:4px}
+.rx{display:flex;align-items:center;gap:4px;padding:2px 8px 2px 6px;border-radius:12px;background:rgba(255,255,255,.2);font-size:14px;line-height:18px;white-space:nowrap;transform:scale(0);opacity:0;transition:transform .6s var(--spring) .08s,opacity .2s ease .08s}
+.rxw.on .rx{transform:scale(1);opacity:1}
+.rx b{font-size:13px;font-weight:600;display:inline-block;transition:transform .35s var(--spring)}
+.rx .slot{height:18px;line-height:18px;vertical-align:top}
+/* typing bubble: a one-line bubble's height (40) with round 8px dots, so it reads like the app's own, not a squashed strip.
+   the dots pulse in place (scale + brightness wave) instead of hopping, which kept them inside a small bubble */
+.dots{display:flex;align-items:center;gap:5px;height:40px;padding:0 13px;border-radius:20px 20px 20px 6px;background:var(--in)}
+.dots u{width:8px;height:8px;border-radius:99px;background:#A29DB0;opacity:.35;transform:scale(.8);animation:dot 1.2s infinite cubic-bezier(.45,0,.55,1)}
+.dots u:nth-child(2){animation-delay:.18s}.dots u:nth-child(3){animation-delay:.36s}
+@keyframes dot{0%,70%,100%{opacity:.35;transform:scale(.8)}35%{opacity:1;transform:scale(1)}}
+/* suggestion */
+.lbl{display:flex;gap:6px;font-size:12px;line-height:16px;padding:16px 8px 8px;transition:opacity .6s ease,filter .6s ease,transform .7s var(--out)}
+.lbl.gone{opacity:0;filter:blur(4px);transform:translateY(-6px)}
+.lbl b{letter-spacing:.06em;font-weight:600}.lbl span{color:var(--sub)}
+.card{position:relative;border-radius:22px;border:1px solid rgba(255,255,255,.06);background:var(--in);padding:16px;display:flex;flex-direction:column;gap:16px;box-shadow:0 16px 40px -18px rgba(0,0,0,.6);transition:opacity .6s ease,filter .6s ease,transform .7s var(--out)}
+.card.gone{opacity:0;filter:blur(6px);transform:scale(.97)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.12) 50%,transparent 62%) no-repeat;background-size:260% 100%;background-position:130% 0;opacity:0}
+.card.sheen::after{animation:sheen 1s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes sheen{0%{background-position:130% 0;opacity:1}85%{opacity:1}100%{background-position:-30% 0;opacity:0}}
+.top{display:flex;gap:16px;align-items:center}
+.tile{width:52px;height:52px;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.tile i{font:700 11px/13px 'SF Pro Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-style:normal;color:#F2554A;letter-spacing:.06em}.tile b{font:600 24px/28px 'SF Pro Display','SF Pro Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#1A1626}
+.top h5{font-size:17px;font-weight:600;line-height:22px}.top p{font-size:14px;color:var(--sub);line-height:19px}
+.det{border-top:1px dashed rgba(255,255,255,.14);padding-top:16px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.det div{display:flex;align-items:center;gap:10px;line-height:20px}
+.stack{display:flex;margin-left:auto;flex:none}.stack u{width:22px;height:22px;border-radius:99px;border:2px solid var(--in);margin-left:-8px;flex:none}.stack u:first-child{margin-left:0}
+.acts{display:flex;gap:8px}
+.btn{height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:500;padding:0 20px;transition:transform .3s var(--out)}
+.btn.g{background:rgba(255,255,255,.08)}.btn.k{background:var(--vio);font-weight:600;flex:1}
+.press{transform:scale(.95)!important}
+/* chip */
+.chip{display:flex;align-items:center;gap:12px;padding:8px;border-radius:24px;border:1px solid rgba(255,255,255,.1);background:rgba(44,40,56,.9);box-shadow:0 6px 16px rgba(0,0,0,.28);margin:16px 0 0;transition:opacity .5s ease,filter .5s ease}
+.chip.hide{opacity:0}
+.ok{position:relative;width:36px;height:36px;border-radius:99px;background:var(--green);display:grid;place-items:center;flex:none}
+.ok i{position:absolute;inset:0;border-radius:99px;box-shadow:0 0 0 0 rgba(52,199,89,.6);opacity:0}
+.chip>div:nth-child(2){flex:1;min-width:0}.chip b{display:block;font-size:15px;font-weight:600;line-height:20px}.chip span{display:block;font-size:13px;line-height:17px;color:var(--sub)}
+.chip .btn{height:36px;padding:0 16px;font-size:15px;font-weight:600;background:rgba(255,255,255,.08);color:#B9A0FF}
+/* composer */
+/* the composer floats over the bottom of the chat; a spacer in the flow keeps room for it.
+   while typing, the spacer already holds the extra lines (--res), so the field grows into that room and the chat never moves */
+.comp{position:absolute;left:0;right:0;bottom:34px;z-index:3;padding:8px 12px 0;display:flex;gap:8px;align-items:flex-end}
+.spc{flex:none;height:calc(32px + var(--res,0px))}  /* 16px moved into the thread's bottom padding so shadows there aren't clipped */
+.comp .f{flex:1;min-height:40px;border-radius:20px;display:flex;align-items:center;justify-content:space-between;padding:9px 10px 9px 16px;color:#8E89A0;font-size:16px;line-height:21px}
+.comp .f.typing{color:#fff;display:block}
+.caret{display:inline-block;width:2px;height:18px;background:#B9A0FF;margin-left:1px;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.round{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;flex:none;position:relative;transition:transform .3s var(--out),background .3s ease}
+.send svg{position:absolute;transition:opacity .25s ease,transform .35s var(--spring)}
+.send .arrow{opacity:0;transform:scale(.5) rotate(-45deg)}
+.send.has{background:var(--vio);border-color:transparent}
+.send.has .arrow{opacity:1;transform:none}.send.has .mic{opacity:0;transform:scale(.5)}
+.home{height:34px;display:flex;justify-content:center;align-items:flex-end;padding-bottom:8px;flex:none}.home u{width:134px;height:5px;border-radius:99px;background:#fff}
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(5,3,10,.55);opacity:0;transition:opacity .35s ease;pointer-events:none;z-index:10}
+.scrim.on{opacity:1}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;border-radius:38px;background:#1E1B27;border:1px solid rgba(255,255,255,.08);padding:12px 16px 20px;display:flex;flex-direction:column;gap:20px;transform:translateY(110%);transition:transform .5s cubic-bezier(.32,.72,0,1);z-index:11;box-shadow:0 -12px 40px rgba(0,0,0,.4)}
+.sheet.on{transform:none}
+.sheet.erode{-webkit-mask:radial-gradient(circle at var(--ex) var(--ey),transparent var(--dr),#000 calc(var(--dr) + 90px));mask:radial-gradient(circle at var(--ex) var(--ey),transparent var(--dr),#000 calc(var(--dr) + 90px))}
+.grab{width:36px;height:5px;border-radius:99px;background:rgba(255,255,255,.22);margin:0 auto}
+.sh{display:flex;justify-content:space-between;align-items:flex-start;padding:0 4px}
+.sh h3{font:700 24px/29px 'SF Pro Display','SF Pro Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.01em}.sh p{font-size:14px;line-height:19px;color:var(--sub);margin-top:4px}
+.x{width:32px;height:32px;border-radius:99px;background:rgba(255,255,255,.08);display:grid;place-items:center;flex:none}
+.rows{border-radius:16px;background:var(--in);padding:0 16px}
+.rows>div{display:flex;justify-content:space-between;align-items:center;height:48px;border-bottom:1px solid rgba(255,255,255,.07);font-size:16px;line-height:21px}
+.rows>div:last-child{border:0}
+.rows span{color:var(--sub)}.rows b{font-weight:500}.rows em{font-style:normal;font-weight:500;padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.08)}
+.callrow{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:var(--in)}
+.callrow .sq{width:36px;height:36px;border-radius:10px;background:linear-gradient(180deg,#A78BFA,#7C4DEB);display:grid;place-items:center;flex:none}
+.callrow>div:nth-child(2){flex:1}.callrow div b{display:block;font-size:16px;font-weight:500;line-height:21px}.callrow div span{display:block;font-size:13px;line-height:17px;color:var(--sub)}
+.tg{width:51px;height:31px;border-radius:16px;background:var(--vio);padding:2px;display:flex;justify-content:flex-end;flex:none}.tg u{width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.cta{height:52px;border-radius:26px;background:var(--vio);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;transition:transform .3s var(--out)}
+.foot{text-align:center;font-size:13px;line-height:17px;color:#8E89A0;margin-top:-8px}
+canvas{position:absolute;inset:0;width:393px;height:852px;z-index:40;pointer-events:none}
+.tap{position:absolute;z-index:90;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:99px;background:rgba(200,200,215,.28);border:1.5px solid rgba(255,255,255,.85);box-shadow:0 6px 18px rgba(0,0,0,.3);opacity:0;transform:scale(1.3);pointer-events:none;transition:opacity .35s ease,transform .35s var(--out)}
+.tap.on{opacity:1;transform:scale(1)}.tap.down{transform:scale(.78)}
+.veil{position:absolute;inset:0;background:var(--bg);z-index:95;opacity:0;pointer-events:none;transition:opacity .8s ease}
+.veil.on{opacity:1}
+.lab{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(40,38,50,.85);backdrop-filter:blur(12px);z-index:100}
+/* no will-change here: the phone is re-rasterised at the zoomed size, so text stays sharp in the close-ups */
+.cam{transition:transform 2s cubic-bezier(.42,0,.32,1);transform-style:preserve-3d}
+.lab i{width:1px;margin:8px 4px;background:rgba(255,255,255,.14)}
+.lab button.on{background:rgba(255,255,255,.14);color:#fff}
+.lab button{white-space:nowrap;height:36px;padding:0 14px;border:0;border-radius:99px;background:transparent;font:500 13px 'SF Pro Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#C9C4D6;cursor:pointer}
+body.rec .lab{display:none}body.rec .stage{background:#141416;padding:0}
+/* playground: the phone fills the frame, no page tools, no virtual finger, you do the tapping */
+body.play{background:transparent}
+body.play .stage{padding:0;background:transparent}
+/* embedded: no drop shadow, the frame would cut it off with a hard edge on light backgrounds */
+body.play .phone{box-shadow:inset 0 0 0 2px #2a2a2e,0 0 0 1.5px rgba(255,255,255,.1)}
+body.play .lab,body.play #tap,body.play #veil{display:none}
+body.play #addBtn,body.play .btn.g,body.play #cta,body.play #scrim,body.play #chip .btn,body.play #sheet .x{cursor:pointer}
+body.play #addBtn,body.play .btn.g,body.play #cta{transition:transform .2s var(--out),filter .2s}
+body.play #addBtn:hover,body.play #cta:hover{filter:brightness(1.08)}
+body.play #addBtn:active,body.play .btn.g:active,body.play #cta:active{transform:scale(.96)}
+body.play.inst *{transition:none!important}
+.again{position:absolute;left:50%;bottom:112px;z-index:70;transform:translate(-50%,8px);opacity:0;pointer-events:none;height:40px;padding:0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;
+  background:var(--glass);box-shadow:inset 0 0 0 1px var(--gl);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#fff;font:600 15px/20px 'SF Pro Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;border:0;cursor:pointer;transition:opacity .35s var(--out),transform .35s var(--out)}
+.again.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.again:active{transform:translate(-50%,0) scale(.96)}
+/* editable sheet: every detail can be changed before it goes in the calendar */
+.ed{flex:1;min-width:0;margin-left:16px;background:none;border:0;outline:0;padding:4px 0;color:#fff;font:500 16px/21px 'SF Pro Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;text-align:right;caret-color:var(--vio);border-radius:6px;text-overflow:ellipsis}
+.ed:focus{text-align:left;box-shadow:0 1px 0 0 var(--vio)}
+button.tg{border:0;cursor:pointer;transition:background-color .25s ease}
+.tg u{transition:transform .3s var(--out)}
+.tg.off{background:#3A3546}.tg.off u{transform:translateX(-20px)}
+/* iOS Calendar pickers, in the chat's violet theme */
+.sheet{max-height:calc(100% - 64px);overflow-y:auto;scrollbar-width:none}.sheet::-webkit-scrollbar{display:none}
+.pick{border:0;font:500 16px/21px 'SF Pro Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#fff;padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.08);cursor:pointer;font-variant-numeric:tabular-nums;transition:color .2s,background-color .2s}
+.pick:hover{background:rgba(255,255,255,.12)}
+.pick.on{color:#B79BFF}
+.rem{display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;color:var(--sub);font:400 16px/21px 'SF Pro Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer}
+.rem b{font-weight:400;color:var(--sub)}.rem:hover b,.rem:hover,.rem.on b,.rem.on{color:#fff}
+.sheet>*{flex-shrink:0}
+/* Apple Calendar: tap a date or time and its picker opens right under the row */
+.dt{display:flex;gap:6px}
+.rows>.xp{display:grid;grid-template-columns:100%;justify-content:normal;align-items:stretch;grid-template-rows:0fr;height:auto;border-bottom:0;transition:grid-template-rows .45s cubic-bezier(.32,.72,0,1)}
+.rows>.xp>div{min-height:0;overflow:hidden;opacity:0;transition:opacity .2s ease}
+.rows>.xp.open{grid-template-rows:1fr;border-bottom:1px solid rgba(255,255,255,.07)}
+.rows>.xp.open>div{opacity:1;transition:opacity .3s ease .08s}
+.pick.bad{color:#FF6B6B;text-decoration:line-through}
+.cta.off{opacity:.4;pointer-events:none}
+.cal{padding:4px 0 8px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;height:44px}
+.cal-h b{display:flex;align-items:center;gap:6px;font:600 17px/22px 'SF Pro Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#fff}
+.cal-h b svg{color:#B79BFF}
+.cal-n{display:flex;gap:8px}.cal-n button{width:36px;height:36px;border:0;border-radius:50%;background:none;color:#B79BFF;display:grid;place-items:center;cursor:pointer}
+.cal-n button:hover{background:rgba(255,255,255,.06)}
+.cal-w,.cal-g{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.cal-w{font:600 13px/18px 'SF Pro Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:rgba(235,235,245,.3);margin:4px 0 4px}
+.cal-g button{width:36px;height:36px;margin:1px auto;border:0;border-radius:50%;background:none;color:#fff;font:400 19px/24px 'SF Pro Display','SF Pro Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer;transition:background-color .2s,color .2s,transform .2s var(--out)}
+.cal-g button:hover{background:rgba(255,255,255,.06)}
+.cal-g button:active{transform:scale(.9)}
+.cal-g .td{color:#B79BFF;font-weight:600}
+.cal-g .sel{background:var(--vio);color:#fff;font-weight:600}.cal-g .sel:hover{background:var(--vio)}
+.wheel{position:relative;display:flex;justify-content:center;align-items:center;gap:8px;height:216px;margin:4px 0;-webkit-mask:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
+.band{position:absolute;left:0;right:0;top:50%;height:34px;margin-top:-17px;border-radius:8px;background:rgba(255,255,255,.08);pointer-events:none}
+.wc{position:relative;height:216px;width:88px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:91px 0;overscroll-behavior:contain}
+.wc::-webkit-scrollbar{display:none}
+.wc div{height:34px;font:400 23px/34px 'SF Pro Display','SF Pro Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;text-align:center;color:#fff;scroll-snap-align:center;cursor:pointer;font-variant-numeric:tabular-nums;will-change:transform}
+.wsep{position:relative;font:400 22px/34px 'SF Pro Display',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;width:12px;text-align:center}
+.mcatch{position:absolute;inset:0;z-index:30;display:none}.mcatch.on{display:block}
+.menu{position:absolute;z-index:31;width:248px;border-radius:14px;background:rgba(43,39,56,.86);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.55);overflow:hidden;opacity:0;transform:scale(.35);pointer-events:none;transition:transform .2s cubic-bezier(.4,0,1,1),opacity .15s ease}
+.menu.on{opacity:1;transform:none;pointer-events:auto;transition:transform .42s cubic-bezier(.3,1.3,.5,1),opacity .18s ease}
+.menu button{display:grid;grid-template-columns:28px 1fr;align-items:center;width:100%;height:44px;padding:0 16px 0 12px;border:0;border-top:.5px solid rgba(255,255,255,.1);background:none;color:#fff;font:400 17px/22px 'SF Pro Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;text-align:left;cursor:pointer}
+.menu button:first-child,.menu i+button{border-top:0}
+.menu button:hover{background:rgba(255,255,255,.07)}.menu button:active{background:rgba(255,255,255,.12)}
+.menu i{display:block;height:8px;background:rgba(0,0,0,.28)}
+</style>
+</head>
+<body>
+<div class="stage"><div class="cam" id="cam"><div class="phone"><div class="screen" id="scr">
+  <div class="island"></div>
+  <div class="chat" id="chat">
+    <div class="sb"><div class="sbc"><b id="clk"></b></div><div class="sbc"><svg width="82" height="22" viewBox="0 0 82 22" style="flex-shrink:0" fill="#fff"><path d="M3.7 13H2.5a1 1 0 0 0-1 1v2.5a1 1 0 0 0 1 1h1.2a1 1 0 0 0 1-1V14a1 1 0 0 0-1-1m5.2-2.5H7.7a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1.2a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1M14.1 8h-1.2a1 1 0 0 0-1 1v7.5a1 1 0 0 0 1 1h1.2a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1m5.2-2.5h-1.2a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1.2a1 1 0 0 0 1-1v-10a1 1 0 0 0-1-1"/><path fill-rule="evenodd" d="M36.57 7.8c2.49 0 4.88.92 6.68 2.58.14.13.36.12.49 0l1.3-1.27a.34.34 0 0 0 0-.5 12.55 12.55 0 0 0-16.93 0 .34.34 0 0 0 0 .5l1.3 1.26c.13.13.34.14.48 0a10 10 0 0 1 6.68-2.57m0 4.22a5.4 5.4 0 0 1 3.67 1.44c.14.13.35.13.48 0l1.3-1.33a.37.37 0 0 0-.01-.52 7.9 7.9 0 0 0-10.88 0 .37.37 0 0 0 0 .52l1.29 1.32c.13.14.34.14.48 0 1-.92 2.31-1.43 3.67-1.43m2.52 2.8q0 .15-.1.28l-2.18 2.45a.3.3 0 0 1-.24.11.3.3 0 0 1-.24-.1l-2.18-2.46a.43.43 0 0 1 .01-.56 3.44 3.44 0 0 1 4.82 0 .4.4 0 0 1 .11.28" clip-rule="evenodd"/><path fill-rule="evenodd" d="M70.5 5c2.05 0 3.08 0 3.88.34a4.3 4.3 0 0 1 2.28 2.28c.34.8.34 1.83.34 3.88s0 3.08-.34 3.88a4.3 4.3 0 0 1-2.28 2.28c-.8.34-1.83.34-3.88.34h-12c-2.05 0-3.08 0-3.88-.34a4.3 4.3 0 0 1-2.28-2.28c-.34-.8-.34-1.83-.34-3.88s0-3.08.34-3.88a4.3 4.3 0 0 1 2.28-2.28C55.42 5 56.450 5 58.5 5zM58.28 6c-1.85 0-2.77 0-3.48.36a3.3 3.3 0 0 0-1.44 1.44C53 8.5 53 9.43 53 11.28v.44c0 1.85 0 2.77.36 3.48a3.3 3.3 0 0 0 1.44 1.44c.7.36 1.63.36 3.48.36h12.44c1.85 0 2.77 0 3.48-.36a3.3 3.3 0 0 0 1.44-1.44c.36-.7.36-1.63.36-3.48v-.44c0-1.85 0-2.77-.36-3.48a3.3 3.3 0 0 0-1.44-1.44C73.5 6 72.57 6 70.72 6z" clip-rule="evenodd" style="opacity:.35"/><path d="M54 11c0-1.4 0-2.1.27-2.63a2.5 2.5 0 0 1 1.1-1.1C55.9 7 56.6 7 58 7h13c1.4 0 2.1 0 2.64.27q.72.37 1.09 1.1C75 8.9 75 9.6 75 11v1c0 1.4 0 2.1-.27 2.64a2.5 2.5 0 0 1-1.1 1.09C73.1 16 72.4 16 71 16H58c-1.4 0-2.1 0-2.63-.27a2.5 2.5 0 0 1-1.1-1.1C54 14.1 54 13.4 54 12z"/><path d="M78 9.5v4.08a2.2 2.2 0 0 0 1.33-2.04A2.2 2.2 0 0 0 78 9.5" style="opacity:.35"/></svg></div></div>
+    <div class="hd">
+      <div class="circ glass"><svg width="12" height="20" viewBox="0 0 12 20" fill="none"><path d="M10 2L2 10L10 18" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="tp glass"><b>Design Circle</b><span id="sub">6 members, 4 online</span></div>
+      <div class="circ gav">DC</div>
+    </div>
+    <div class="thread">
+      <div class="day">Today</div>
+      <div class="them"><div class="av" style="background:linear-gradient(180deg,#86E39A,#3FB45C)">A</div><div class="bub poll">
+        <div><b style="color:#7FD38A">Andrea</b><h4>When do we catch up on AI &amp; design?</h4><div class="fr">Final results · Closed at 15:00</div></div>
+        <div class="op w"><i>63%</i><div><span>Mon 30 Nov, 18:00<span class="ck"><svg width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1.4 3.6L3.8 6.1L8.4 1.1" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span><u></u></div></div>
+        <div class="op"><i>25%</i><div><span>Tue 1 Dec, 19:00</span><u style="width:40%"></u></div></div>
+        <div class="op"><i>12%</i><div><span>Thu 3 Dec, 18:30</span><u style="width:20%"></u></div></div>
+        <div class="pf"><span>8 votes</span><small>10:00</small></div>
+      </div></div>
+      <div class="col" id="cMe"><div><div class="pad item" style="--o:100% 100%;padding-left:64px">
+        <div class="me">Okay, seems like Monday 30 November works for everyone at 18:00, deal?
+          <div class="mf"><div class="reacts"><div class="rxw" id="rx1"><div><div class="rx">👍 <b id="rxn" class="slot"><span>1</span></b></div></div></div><div class="rxw" id="rx2"><div><div class="rx">🔥 <b>1</b></div></div></div></div><small>15:30 <svg width="16" height="10" viewBox="0 0 16 10" fill="none"><path d="M1 5.5L3.8 8.5L10 1.5M6.5 8L7 8.5L13.5 1.5" stroke="rgba(255,255,255,.8)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></small></div>
+        </div>
+      </div></div></div>
+      <div class="col" id="cAt"><div><div class="pad item" style="--o:0 100%"><div class="them"><div class="av" style="background:linear-gradient(180deg,#FFB27A,#F2715A)">M</div><div class="dots"><u></u><u></u><u></u></div></div></div></div></div>
+      <div class="col" id="cA"><div><div class="pad item" style="--o:0 100%"><div class="them"><div class="av" style="background:linear-gradient(180deg,#FFB27A,#F2715A)">M</div><div class="bub"><b style="color:#FFAA70">Mic</b><div class="ln"><span>Deal! Already blocked my evening</span><small>15:35</small></div></div></div></div></div></div>
+      <div class="col" id="cMt"><div><div class="pad item" style="--o:0 100%"><div class="them"><div class="av" style="background:linear-gradient(180deg,#7CC8FF,#3A8FE8)">M</div><div class="dots"><u></u><u></u><u></u></div></div></div></div></div>
+      <div class="col" id="cM"><div><div class="pad item" style="--o:0 100%"><div class="them"><div class="av" style="background:linear-gradient(180deg,#7CC8FF,#3A8FE8)">M</div><div class="bub"><b style="color:#74BCFA">Marco</b><div class="ln"><span>Works for me, see you there</span><small>15:38</small></div></div></div></div></div></div>
+      <div class="col" id="cS"><div><div class="item">
+        <div class="lbl" id="lbl"><b>SUGGESTED FOR YOU</b><span>· Only you can see this</span></div>
+        <div class="card" id="card">
+          <div class="top"><div class="tile"><i>NOV</i><b>30</b></div><div><h5>AI &amp; the designer role</h5><p>Monday · 18:00 – 19:00</p></div></div>
+          <div class="det">
+            <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="6" width="13" height="12" rx="3" stroke="#A29DB0" stroke-width="1.8"/><path d="M15.5 10.5L21 7.5v9l-5.5-3" stroke="#A29DB0" stroke-width="1.8" stroke-linejoin="round"/></svg>Video chat in Design Circle</div>
+            <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5" stroke="#A29DB0" stroke-width="1.8"/><path d="M2.5 19c.6-3.3 3.2-5 6.5-5s5.9 1.7 6.5 5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.5c1.6.8 2.7 2.4 3 4.5" stroke="#A29DB0" stroke-width="1.8" stroke-linecap="round"/></svg>You + 4 who agreed<span class="stack"><u style="background:linear-gradient(180deg,#86E39A,#3FB45C)"></u><u style="background:linear-gradient(180deg,#FFB27A,#F2715A)"></u><u style="background:linear-gradient(180deg,#7CC8FF,#3A8FE8)"></u><u style="background:linear-gradient(180deg,#FF9BC4,#E5579A)"></u></span></div>
+          </div>
+          <div class="acts"><div class="btn g">Not now</div><div class="btn k" id="addBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg>Add to calendar</div></div>
+        </div>
+      </div></div></div>
+      <div class="col" id="cC"><div><div class="item"><div class="chip hide" id="chip">
+        <div class="ok"><i></i><svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M2.7 6.3L6.7 10.1L14.7 2.1" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div><b>Added to your calendar</b><span>Mon 30 Nov, 18:00 · Reminder set</span></div>
+        <div class="btn">Undo</div>
+      </div></div></div></div>
+    </div>
+    <div class="spc" id="spc"></div>
+    <div class="comp">
+      <div class="round glass"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8" stroke="#D9D4E6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="f glass" id="field">Message</div>
+      <div class="round send glass" id="send"><svg class="mic" width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="#D9D4E6" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke="#D9D4E6" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+    </div>
+    <div class="home"><u></u></div>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <div hidden id="pk"><div class="cal" id="cal"></div><div class="wheel" id="wheel"><i class="band"></i><div class="wc" id="wH" aria-label="Hours"></div><span class="wsep">:</span><div class="wc" id="wM" aria-label="Minutes"></div></div></div>
+  <div class="mcatch" id="mcatch"></div>
+  <div class="menu" id="menu" role="listbox" aria-label="Reminder"></div>
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <div class="sh"><div><h3>New event</h3><p>Filled in from your chat. Modify anything.</p></div><div class="x"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="#D9D4E6" stroke-width="1.8" stroke-linecap="round"/></svg></div></div>
+    <div class="rows" id="rows">
+      <div style="transition-delay:.25s"><span>Title</span><input class="ed" id="fTitle" value="AI &amp; the designer role" aria-label="Title" spellcheck="false"></div>
+      <div><span>Starts</span><div class="dt"><button class="pick" id="pSD" data-k="sD" type="button" aria-expanded="false">30 Nov 2026</button><button class="pick" id="pST" data-k="sT" type="button" aria-expanded="false">18:00</button></div></div>
+      <div class="xp" id="xS"><div></div></div>
+      <div><span>Ends</span><div class="dt"><button class="pick" id="pED" data-k="eD" type="button" aria-expanded="false">30 Nov 2026</button><button class="pick" id="pET" data-k="eT" type="button" aria-expanded="false">19:00</button></div></div>
+      <div class="xp" id="xE"><div></div></div>
+      <div style="transition-delay:.61s"><span>Reminder</span><button class="rem" id="fRem" type="button" aria-haspopup="listbox"><b>30 minutes before</b><svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5 4.5 2l3 3M1.5 9l3 3 3-3"/></svg></button></div>
+    </div>
+    <div class="callrow"><div class="sq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="6" width="13" height="12" rx="3" stroke="#fff" stroke-width="2"/><path d="M15.5 10.5L21 7.5v9l-5.5-3" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div><div><b>Group video chat</b><span>Starts right in Design Circle</span></div><button class="tg" id="fCall" type="button" role="switch" aria-checked="true" aria-label="Group video chat"><u></u></button></div>
+    <div class="cta" id="cta">Save event</div>
+    <div class="foot">Saved to iCloud · Personal</div>
+  </div>
+
+  <canvas id="fx" width="1572" height="3408"></canvas>
+  <div class="tap" id="tap"></div>
+  <button class="again" id="again" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Replay</button>
+  <div class="veil" id="veil"></div>
+</div></div></div></div>
+<div class="lab"><button data-cam="straight">Straight</button><button data-cam="follow" class="on">Close-up</button><button data-cam="tilt">Tilted 3D</button><i></i><button id="wpS">Soft wallpaper</button><button id="wpN" class="on">No wallpaper</button><i></i><button id="replay">Replay</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const scr=$('scr');
+let run=0;
+const wait=(ms,t)=>new Promise((res,rej)=>setTimeout(()=>t===run?res():rej('x'),ms));
+/* FLIP: snapshot positions, let the layout jump, glide from old to new with a transform */
+let flipBefore=null,noFlip=false;
+const flipTargets=()=>[...document.querySelectorAll('.thread > *, #rx1 .rx')];
+function flipCapture(){if(flipBefore||noFlip)return;flipBefore=new Map(flipTargets().map(k=>[k,k.getBoundingClientRect().top+'|'+k.getBoundingClientRect().left]));queueMicrotask(flipRun)}
+/* only elements whose layout actually moved get a new glide; a glide already running is left alone,
+   so typing (a capture per keystroke) never cuts short the glide started when the field grew a line */
+function flipRun(){const before=flipBefore;flipBefore=null;const z=scr.getBoundingClientRect().width/393;
+  for(const[k,v]of before){const[t0,l0]=v.split('|').map(Number);let r=k.getBoundingClientRect();
+    if(Math.abs(t0-r.top)<.3&&Math.abs(l0-r.left)<.3)continue;
+    if(k.__flip){k.__flip.cancel();k.__flip=null;r=k.getBoundingClientRect()}
+    const dy=(t0-r.top)/z,dx=(l0-r.left)/z;
+    /* thread glides ease in and out (no kick at the start); reactions keep their quicker settle */
+    const rx=k.classList.contains('rx');
+    if(Math.abs(dy)>.3||Math.abs(dx)>.3)k.__flip=k.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:rx?500:820,easing:rx?'cubic-bezier(.22,1,.36,1)':'cubic-bezier(.35,0,.15,1)'})}}
+const on=(id,v=true)=>{const e=$(id);if(e.classList.contains('col')||e.classList.contains('rxw'))flipCapture();e.classList.toggle('on',v)};
+const cls=(id,c,v=true)=>$(id).classList.toggle(c,v);
+const REC=new URLSearchParams(window.__XPQ).has('rec');if(REC)document.body.classList.add('rec');
+/* recording: full phone at 80% of the frame height (square framing like the reference, with room around it) */
+const PLAY=new URLSearchParams(window.__XPQ).has('play');if(PLAY)document.body.classList.add('play');
+function fit(){const s=REC?innerHeight*.8/876:PLAY?Math.min(innerHeight/876,innerWidth/417):Math.min((innerHeight-110)/876,(innerWidth-40)/417,1);document.querySelector('.phone').style.zoom=s}
+addEventListener('resize',fit);
+const MSG='Okay, seems like Monday 30 November works for everyone at 18:00, deal?';
+/* position inside the screen from layout offsets, so camera moves and tilts never skew where the finger or flakes land */
+function rectIn(el){let l=0,t=0,e=el;while(e&&e!==scr){l+=e.offsetLeft;t+=e.offsetTop;e=e.offsetParent}return{l,t,w:el.offsetWidth,h:el.offsetHeight}}
+const centre=el=>{const r=rectIn(el);return[r.l+r.w/2,r.t+r.h/2]};
+const ease3=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+const tap=$('tap');let fx=330,fy=900;
+function fingerTo(x,y,ms){return new Promise(res=>{const x0=fx,y0=fy,t0=performance.now();
+  (function step(n){const k=Math.min(1,(n-t0)/ms),e=ease3(k),arc=Math.sin(Math.PI*e)*(Math.abs(x-x0)>40?-22:0);
+    fx=x0+(x-x0)*e;fy=y0+(y-y0)*e+arc;tap.style.left=fx+'px';tap.style.top=fy+'px';k<1?requestAnimationFrame(step):(fx=x,fy=y,res())})(t0)})}
+async function tapEl(el,t,{hold=220,approach=950,hover=380}={}){
+  const[x,y]=centre(el);if(!tap.classList.contains('on')){fx=x+90;fy=y+170;tap.style.left=fx+'px';tap.style.top=fy+'px';on('tap')}
+  await fingerTo(x,y,approach);await wait(hover,t);tap.classList.add('down');el.classList.add('press');await wait(hold,t);
+  tap.classList.remove('down');el.classList.remove('press');await wait(160,t)}
+async function fingerAway(t){fingerTo(fx+80,fy+200,700);await wait(250,t);on('tap',false)}
+/* flakes */
+const cvs=$('fx'),ctx=cvs.getContext('2d');ctx.scale(4,4);let parts=[],erode=null;
+const clamp=k=>Math.max(0,Math.min(1,k));
+let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
+(function loop(){ctx.clearRect(0,0,393,852);const now=performance.now();
+  if(erode){const k=clamp((now-erode.t0)/1150);erode.el.style.setProperty('--dr',(-120+940*k).toFixed(1)+'px');if(k>=1)erode=null}
+  for(const p of parts){if(now<p.start||p.done)continue;
+    if(p.mode==='drift'){p.vy+=.006;p.vy*=.985;p.vx*=.988;p.x+=p.vx+Math.sin((now+p.seed)/p.swayT)*p.sway;p.y+=p.vy;p.rot+=p.vr;p.tum+=p.vt;p.a=Math.min(p.op,p.a+.05)}
+    else{const k=clamp((now-p.go)/p.dur),e=k*k*(1.6-.6*k);
+      p.x=p.sx+(p.tx-p.sx)*e+Math.sin(e*Math.PI)*p.bend;p.y=p.sy+(p.ty-p.sy)*e-Math.sin(e*Math.PI)*p.lift;
+      p.rot=p.r0*(1-e);p.tum=p.t0+(Math.round(p.t0/Math.PI)*Math.PI-p.t0)*e;p.sc=1-.35*e;
+      const f=clamp((k-.8)/.2);p.a=p.op*(1-f*f*(3-2*f));if(k>=1)p.done=1}
+    const f=Math.cos(p.tum),fy=Math.max(.14,Math.abs(f)),w=p.w*(p.sc||1),h=p.h*(p.sc||1)*fy;
+    ctx.save();ctx.globalAlpha=p.a;ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+    /* violet flakes from the buttons, soft lavender from the sheet surface */
+    ctx.fillStyle=p.ink?(f>0?'#A98BFF':'#7C4DEB'):(f>0?'#CFC8E0':'#8F88A3');
+    ctx.beginPath();ctx.moveTo(-w/2,-h/2+p.j1);ctx.lineTo(w/2,-h/2);ctx.lineTo(w/2-p.j2,h/2);ctx.lineTo(-w/2,h/2-p.j1*.5);ctx.closePath();ctx.fill();
+    ctx.restore()}
+  ctx.globalAlpha=1;requestAnimationFrame(loop)})();
+/* clock */
+let clockMin=15*60+29;
+const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function drawClock(instant){const txt=fmt(clockMin),b=$('clk');
+  if(instant||b.children.length!==5){b.innerHTML=[...txt].map(c=>`<span class="slot"><span>${c}</span></span>`).join('');return}
+  [...txt].forEach((c,i)=>{const sl=b.children[i],cur=sl.lastElementChild;if(cur.textContent===c)return;
+    const n=document.createElement('span');n.textContent=c;n.className='in';sl.appendChild(n);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{n.className='';cur.className='out';setTimeout(()=>cur.remove(),520)}))})}
+const clockTo=m=>{clockMin=15*60+m;drawClock()};
+const FIELD='<span>Message</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#8E89A0" stroke-width="1.7"/><path d="M12 3a9 9 0 0 0 9 9h-6a3 3 0 0 1-3-3z" stroke="#8E89A0" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+function roll(b,txt){const cur=b.lastElementChild;const n=document.createElement('span');n.textContent=txt;n.className='in';b.appendChild(n);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{n.className='';cur.className='out';setTimeout(()=>cur.remove(),520)}))}
+function reset(){
+  /* no glides while resetting: at the loop seam nothing may slide in from its end position */
+  noFlip=true;flipBefore=null;document.querySelectorAll('.thread > *, #rx1 .rx').forEach(k=>{if(k.__flip){k.__flip.cancel();k.__flip=null}});seed=7;
+  clockMin=15*60+29;drawClock(true);
+  ['cMe','cAt','cA','cMt','cM','cS','cC','scrim','sheet','rx1','rx2','tap','veil'].forEach(i=>on(i,false));
+  cls('lbl','gone',false);cls('card','gone',false);cls('card','sheen',false);$('card').getAnimations().forEach(a=>a.cancel());cls('chip','hide');
+  erode=null;const sh=$('sheet');sh.classList.remove('erode');sh.style.transition='none';sh.style.visibility='';sh.getAnimations().forEach(a=>a.cancel());const cp=$('chip');cp.getAnimations({subtree:true}).forEach(a=>a.cancel());cp.style.opacity='';cp.style.transition='';sh.offsetHeight;sh.style.transition='';
+  $('spc').style.setProperty('--res','44px');
+  $('rxn').innerHTML='<span>1</span>';$('field').innerHTML=FIELD;$('field').classList.remove('typing');cls('send','has',false);
+  $('sub').textContent='6 members, 4 online';$('sub').classList.remove('typ');parts=[];
+  scr.offsetHeight;noFlip=false;
+}
+async function setSub(txt,t){const s=$('sub');s.style.opacity=0;await wait(250,t);s.textContent=txt;s.classList.toggle('typ',/typing/.test(txt));s.style.opacity=1}
+async function opening(t){
+  await wait(400,t);cam('composer');await wait(800,t);
+  /* capture before the field switches to typing mode, so even that first height change glides instead of snapping */
+  const f=$('field');flipCapture();f.classList.add('typing');cls('send','has');
+  for(let i=1;i<=MSG.length;i++){if(i===34)clockTo(30);f.innerHTML=MSG.slice(0,i)+'<span class="caret"></span>';const ch=MSG[i-1];await wait((ch===' '?62:34)*(.7+.6*rnd())+(ch===','||ch==='?'?160:0),t)}
+  await wait(500,t);await tapEl($('send'),t,{approach:800,hold:180});fingerAway(t);
+  /* on send: the field shrinks, its reserved room is released and the new bubble arrives, all in one glide */
+  flipCapture();f.innerHTML=FIELD;f.classList.remove('typing');cls('send','has',false);$('spc').style.setProperty('--res','0px');on('cMe');cam('thread');
+  await wait(1100,t);
+  clockTo(31);await wait(600,t);on('rx1');await wait(800,t);
+  for(const n of [2,3]){roll($('rxn'),String(n));await wait(550,t)}
+  clockTo(32);on('rx2');await wait(700,t);clockTo(33);await wait(400,t);
+  await setSub('Mic is typing…',t);on('cAt');clockTo(34);await wait(1300,t);
+  clockTo(35);on('cAt',false);on('cA');await setSub('6 members, 4 online',t);await wait(900,t);
+  clockTo(36);await setSub('Marco is typing…',t);on('cMt');await wait(700,t);clockTo(37);await wait(500,t);
+  clockTo(38);on('cMt',false);on('cM');await setSub('6 members, 4 online',t);await wait(1100,t);
+}
+async function toModal(t){
+  /* the card lands (≈0.9 s), a beat to read it, and the finger is already on its way: press ≈1.9 s after it appears (was ≈4.1 s) */
+  /* it noticed: the three messages that agree light up in turn, then the suggestion arrives */
+  [$('cMe').querySelector('.me'),$('cA').querySelector('.bub'),$('cM').querySelector('.bub')].forEach((b,i)=>b.animate(
+    [{boxShadow:'0 0 0 0 rgba(185,160,255,0)'},{boxShadow:'0 0 0 1.5px rgba(185,160,255,.95),0 0 20px rgba(139,92,246,.4)',offset:.45},{boxShadow:'0 0 0 0 rgba(185,160,255,0)'}],
+    {duration:900,delay:i*140,easing:'ease-in-out'}));
+  await wait(700,t);
+  /* the label leads, the card follows 350 ms later from a little lower, then one pass of light */
+  const card=$('card');
+  card.animate([{opacity:0,transform:'translateY(32px) scale(.95)'},{opacity:1,transform:'none'}],{duration:1000,delay:350,easing:'cubic-bezier(.22,1.12,.36,1)',fill:'backwards'});
+  setTimeout(()=>card.classList.add('sheen'),850);
+  on('cS');cam('card');await wait(1300,t);
+  await tapEl($('addBtn'),t,{approach:720,hover:200,hold:200});fingerAway(t);
+  /* the sheet settles, a short read, then the tap: about 1.8 s from opening to the press instead of 2.9 s */
+  on('scrim');on('sheet');cam('sheet');await wait(600,t);clockTo(39);await wait(250,t);
+  await tapEl($('cta'),t,{approach:700,hold:220,hover:220});fingerAway(t);
+}
+async function suggestionOut(t){cls('lbl','gone');await wait(250,t);cls('card','gone');await wait(450,t);on('cS',false);on('cC')}
+async function landing(t){
+  /* behind the sheet the suggestion leaves and the chip's slot opens, so the chat has settled by the time the sheet is gone */
+  cls('lbl','gone');cls('card','gone');on('cS',false);on('cC');
+  await wait(250,t);
+  const sh=$('sheet'),r=rectIn(sh),[cx,cy]=centre($('cta'));
+  const darks=[...sh.querySelectorAll('.cta,.tg,.sq')].map(rectIn);
+  const now=performance.now();
+  for(let y=r.t+4;y<r.t+r.h-4;y+=6)for(let x=r.l+4;x<r.l+r.w-4;x+=6){
+    if(rnd()<.55)continue;
+    const jx=x+(rnd()-.5)*5,jy=y+(rnd()-.5)*5,d=Math.hypot(jx-cx,jy-cy);
+    const ink=darks.some(q=>jx>q.l&&jx<q.l+q.w&&jy>q.t&&jy<q.t+q.h);
+    /* each flake lifts off when the erosion front reaches it, pushed a little away from the tap */
+    parts.push({x:jx,y:jy,w:2.6+rnd()*2.8,h:2+rnd()*2,j1:rnd()*1.6,j2:rnd()*1.6,ink,
+      vx:(jx-cx)*.004+(rnd()-.5)*.3,vy:-(.3+rnd()*.6),sway:.12+rnd()*.22,swayT:260+rnd()*260,
+      rot:rnd()*6.28,vr:(rnd()-.5)*.05,tum:rnd()*6.28,vt:.03+rnd()*.06,op:ink?.8+rnd()*.2:.55+rnd()*.35,
+      a:0,mode:'drift',start:now+Math.max(0,d-30)*1.3,seed:rnd()*1e4})}
+  /* the sheet fades (no blur, so the flakes stay crisp) while the flakes lift off outward from the button you tapped */
+  sh.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(6px)'}],{duration:650,delay:80,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  on('scrim',false);
+  await wait(600,t);cam('chip');await wait(300,t);
+  const chip=$('chip'),c=rectIn(chip),n2=performance.now();
+  parts.forEach(p=>{p.mode='go';p.sx=p.x;p.sy=p.y;p.r0=p.rot%6.283;p.t0=p.tum%6.283;
+    p.tx=c.l+10+rnd()*(c.w-20);p.ty=c.t+8+rnd()*(c.h-16);
+    const lx=(p.tx-c.l)/c.w;p.go=Math.max(n2,p.start)+lx*300+rnd()*120;p.dur=850+rnd()*200;p.bend=(rnd()-.5)*28;p.lift=8+rnd()*14});
+  await wait(350,t);sh.style.visibility='hidden';await wait(250,t);
+  chip.style.transition='none';chip.classList.remove('hide');chip.style.opacity=0;chip.offsetHeight;
+  const sm='cubic-bezier(.22,.8,.24,1)';
+  chip.animate([{opacity:0,transform:'translateY(6px) scale(.97)'},{opacity:1,transform:'none'}],{duration:1100,easing:sm,fill:'forwards'});
+  chip.animate([{clipPath:'inset(-48px calc(100% + 48px) -48px -48px)'},{clipPath:'inset(-48px -48px -48px -48px)'}],{duration:1200,easing:sm,fill:'forwards'});
+  const ok=chip.querySelector('.ok'),tick=ok.querySelector('path');
+  tick.setAttribute('pathLength','1');tick.style.strokeDasharray='1';tick.style.strokeDashoffset='1';
+  ok.animate([{transform:'scale(.5)',opacity:0},{transform:'scale(1.14)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:700,delay:140,easing:'cubic-bezier(.3,.7,.3,1)',fill:'both'});
+  ok.querySelector('i').animate([{opacity:1,boxShadow:'0 0 0 0 rgba(52,199,89,.6)'},{opacity:0,boxShadow:'0 0 0 10px rgba(52,199,89,0)'}],{duration:600,delay:840,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'});
+  tick.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:420,delay:420,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
+  const txt=[...chip.querySelectorAll(':scope>div:nth-child(2)>*'),chip.querySelector('.btn')];
+  txt.forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:700,delay:260+i*110,easing:sm,fill:'both'}));
+  await wait(1250,t);chip.style.opacity=1;
+  /* the landing: a small bump and a violet glow as the last flakes arrive */
+  chip.animate([{transform:'scale(1)'},{transform:'scale(1.035)',offset:.4},{transform:'scale(1)'}],{duration:380,easing:'cubic-bezier(.3,.7,.3,1)'});
+  chip.animate([{boxShadow:'0 6px 16px rgba(0,0,0,.28),0 0 0 0 rgba(124,77,235,.5)'},{boxShadow:'0 6px 16px rgba(0,0,0,.28),0 0 28px 6px rgba(124,77,235,0)'}],{duration:700,easing:'ease-out'});
+  await wait(200,t);parts=[];
+}
+async function main(t){
+  await opening(t);await toModal(t);await landing(t);
+  cam('chipHold');
+  await wait(2000,t);cam('out');await wait(2000,t);on('veil');await wait(1000,t);
+}
+/* camera: moves the whole phone, so the UI motion underneath stays exactly the same.
+   focus points are in screen coordinates (393 × 852); the transform brings that point to the centre and scales around it */
+let camMode='follow';
+const camEl=$('cam');
+const FOCUS={composer:()=>({x:196,y:780,s:1.55}),thread:()=>({x:196,y:560,s:1.2}),
+  card:()=>{const r=rectIn($('card'));return{x:196,y:r.t+r.h/2-20,s:1.42}},
+  /* sheet: centred, the whole phone in frame (status bar and island included) */
+  sheet:()=>({x:196,y:426,s:1.12,c:1}),chip:()=>({x:196,y:600,s:1.3}),chipHold:()=>({x:196,y:600,s:1.5}),out:()=>({x:196,y:426,s:1})};
+/* tilted: a slow orbit, each beat turns the phone a little further */
+const TILT={composer:[14,-20,4],thread:[10,-14,3],card:[8,-8,2],sheet:[6,-4,1],chip:[9,-12,2],chipHold:[9,-12,2],out:[12,-18,3]};
+function cam(key,instant){
+  const z=parseFloat(document.querySelector('.phone').style.zoom)||1;
+  let tr='none';
+  if(camMode!=='straight'){
+    const f=FOCUS[key](),k=camMode==='tilt'?.35:1;
+    const s=1+(f.s-1)*k;
+    /* zoomed shots are anchored to the bottom: the phone's bottom edge always rests the same margin (6% of the frame) above the frame's edge,
+       so the zoom reads as a calm push-in with breathing room instead of the phone touching or leaving the bottom */
+    if(s>1.001&&!f.c){const F=z*s,half=innerHeight/2,m=innerHeight*.12;f.y=864-(half-m)/F}
+    const dx=(12+f.x-208.5)*z*k,dy=(12+f.y-438)*z*k;
+    tr=`translate(${(-dx*s).toFixed(1)}px,${(-dy*s).toFixed(1)}px) scale(${s.toFixed(3)})`;
+    if(camMode==='tilt'){const[a,b,c]=TILT[key];tr=`perspective(2400px) ${tr} rotateX(${a}deg) rotateY(${b}deg) rotateZ(${c}deg) scale(.92)`}
+  }
+  if(instant){camEl.style.transition='none';camEl.style.transform=tr;camEl.offsetHeight;camEl.style.transition=''}else camEl.style.transform=tr}
+async function start(){const t=++run;reset();fit();cam('out',true);await new Promise(r=>requestAnimationFrame(r));
+  try{await main(t);if(REC){window.__done=true;return}start()}catch(e){if(e!=='x'){console.error(e);window.__err=String(e)}}}
+$('replay').onclick=start;
+const wpSet=n=>{document.body.classList.toggle('nowp',n);$('wpS').classList.toggle('on',!n);$('wpN').classList.toggle('on',n)};
+$('wpS').onclick=()=>wpSet(false);$('wpN').onclick=()=>wpSet(true);
+const QS=new URLSearchParams(window.__XPQ);
+wpSet(QS.has('nowp'));
+document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>{camMode=b.dataset.cam;document.querySelectorAll('[data-cam]').forEach(x=>x.classList.toggle('on',x===b));start()});
+/* recording: open from the veil (the take ends on it too), so the video loops cleanly */
+if(REC){const v=$('veil');v.style.transition='none';v.classList.add('on');v.offsetHeight;v.style.transition=''}
+/* playground: open on the moment the suggestion appears; from there every step is yours */
+let step='card';
+async function play(){
+  const t=++run;camMode='straight';document.body.classList.add('inst');reset();fit();cam('out',true);noFlip=true;
+  $('spc').style.setProperty('--res','0px');['cMe','rx1','rx2','cA','cM','cS'].forEach(i=>on(i));resetForm();$('rxn').innerHTML='<span>3</span>';
+  clockMin=15*60+38;drawClock(true);cls('again','on',false);scr.offsetHeight;
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));document.body.classList.remove('inst');noFlip=false;step='card';
+}
+const press=async el=>{el.classList.add('press');await new Promise(r=>setTimeout(r,140));el.classList.remove('press')};
+$('addBtn').addEventListener('click',async()=>{if(!PLAY||step!=='card')return;step='sheet';await press($('addBtn'));on('scrim');on('sheet');clockTo(39)});
+const closeSheet=()=>{if(!PLAY||step!=='sheet')return;collapse();closeMenu();step='card';on('scrim',false);on('sheet',false)};
+$('scrim').addEventListener('click',closeSheet);$('sheet').querySelector('.x').addEventListener('click',closeSheet);
+document.querySelector('#card .btn.g').addEventListener('click',async()=>{if(!PLAY||step!=='card')return;step='done';const t=run;
+  try{await suggestionOut(t)}catch(e){}cls('again','on')});
+$('cta').addEventListener('click',async()=>{if(!PLAY||step!=='sheet'||$('cta').classList.contains('off'))return;step='done';const t=run;await press($('cta'));
+  try{await landing(t)}catch(e){}});
+/* Undo on the added chip takes you back to the suggestion */
+$('chip').querySelector('.btn').addEventListener('click',()=>{if(PLAY&&step==='done')play()});
+$('again').addEventListener('click',play);
+/* the form, Apple Calendar style: Starts and Ends each have a date and a time; tapping one opens its picker under the row */
+const REM=['None','At time of event','5 minutes before','10 minutes before','15 minutes before','30 minutes before','1 hour before','2 hours before','1 day before'];
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const F={};const p2=n=>String(n).padStart(2,'0');
+const fD=d=>`${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`,fT=d=>`${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const PB={sD:'pSD',sT:'pST',eD:'pED',eT:'pET'};
+function paint(){$('pSD').textContent=fD(F.s);$('pST').textContent=fT(F.s);$('pED').textContent=fD(F.e);$('pET').textContent=fT(F.e);
+  /* like Calendar: an end before the start is struck through and the event can't be saved */
+  const bad=F.e<=F.s;['pED','pET'].forEach(id=>$(id).classList.toggle('bad',bad));$('cta').classList.toggle('off',bad);
+  $('fRem').querySelector('b').textContent=REM[F.rem];
+  $('chip').querySelector('span').textContent=`${DAYS[F.s.getDay()]} ${F.s.getDate()} ${MON[F.s.getMonth()]}, ${fT(F.s)}`+(F.rem?' · Reminder set':'')}
+/* moving the start keeps the length of the event, as Calendar does */
+function setSide(side,d){if(side==='s'){const dur=F.e-F.s;F.s=d;F.e=new Date(+d+dur)}else F.e=d;paint()}
+let OPEN=null;
+function toggle(k){OPEN=OPEN===k?null:k;
+  Object.entries(PB).forEach(([x,id])=>{$(id).classList.toggle('on',x===OPEN);$(id).setAttribute('aria-expanded',x===OPEN)});
+  const side=OPEN&&OPEN[0];
+  if(OPEN){const host=$(side==='s'?'xS':'xE').firstElementChild,el=OPEN[1]==='D'?$('cal'):$('wheel');
+    host.replaceChildren(el);if(OPEN[1]==='D'){F.vy=F[side].getFullYear();F.vm=F[side].getMonth();cal()}else wheelTo(true)}
+  $('xS').classList.toggle('open',side==='s');$('xE').classList.toggle('open',side==='e');
+  if(OPEN)setTimeout(()=>{const x=document.querySelector('.xp.open');if(!x)return;const sh=$('sheet'),r=x.getBoundingClientRect(),q=sh.getBoundingClientRect();
+    if(r.bottom>q.bottom-16)sh.scrollBy({top:r.bottom-q.bottom+16,behavior:'smooth'})},470)}
+const collapse=()=>{if(OPEN)toggle(OPEN)};
+Object.entries(PB).forEach(([k,id])=>$(id).addEventListener('click',()=>{closeMenu();$('fTitle').blur();toggle(k)}));
+/* month calendar, Monday first as in Switzerland */
+const CH=d=>`<svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+function cal(dir){const D=F[OPEN?OPEN[0]:'s'],first=new Date(F.vy,F.vm,1),off=(first.getDay()+6)%7,n=new Date(F.vy,F.vm+1,0).getDate(),T=new Date();
+  let g='';for(let i=0;i<off;i++)g+='<span></span>';
+  for(let d=1;d<=n;d++){const sel=D.getFullYear()===F.vy&&D.getMonth()===F.vm&&D.getDate()===d,td=T.getFullYear()===F.vy&&T.getMonth()===F.vm&&T.getDate()===d;
+    g+=`<button type="button" data-d="${d}" class="${sel?'sel':''}${td?' td':''}" aria-pressed="${sel}" aria-label="${d} ${MONTHS[F.vm]}">${d}</button>`}
+  $('cal').innerHTML=`<div class="cal-h"><b>${MONTHS[F.vm]} ${F.vy}${CH('M3 2l5 6-5 6')}</b><div class="cal-n"><button type="button" data-mv="-1" aria-label="Previous month">${CH('M7 2 2 8l5 6')}</button><button type="button" data-mv="1" aria-label="Next month">${CH('M3 2l5 6-5 6')}</button></div></div>
+    <div class="cal-w">${['MON','TUE','WED','THU','FRI','SAT','SUN'].map(w=>`<span>${w}</span>`).join('')}</div><div class="cal-g">${g}</div>`;
+  if(dir)$('cal').querySelector('.cal-g').animate([{opacity:0,transform:`translateX(${dir*24}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)'})}
+$('cal').addEventListener('click',e=>{const mv=e.target.closest('[data-mv]'),d=e.target.closest('[data-d]');
+  if(mv){const k=+mv.dataset.mv;F.vm+=k;if(F.vm<0){F.vm=11;F.vy--}if(F.vm>11){F.vm=0;F.vy++}cal(k)}
+  if(d&&OPEN){const side=OPEN[0],o=F[side];setSide(side,new Date(F.vy,F.vm,+d.dataset.d,o.getHours(),o.getMinutes()));cal()}});
+/* time wheel: snaps per row, rows tilt away like the iOS drum */
+const ROW=34;$('wH').innerHTML=Array.from({length:24},(_,i)=>`<div>${p2(i)}</div>`).join('');$('wM').innerHTML=Array.from({length:12},(_,i)=>`<div>${p2(i*5)}</div>`).join('');
+function drum(c){const st=c.scrollTop;[...c.children].forEach((el,i)=>{const o=(i*ROW-st)/ROW,a=Math.max(-1,Math.min(1,o/3.2));
+  el.style.transform=`perspective(420px) rotateX(${(-a*62).toFixed(1)}deg) scale(${(1-Math.abs(a)*.12).toFixed(3)})`;el.style.opacity=(1-Math.min(1,Math.abs(o)/3.4)*.75).toFixed(3)})}
+let quiet=false;
+function wheelTo(instant){const D=F[OPEN[0]];quiet=true;[['wH',D.getHours()],['wM',Math.round(D.getMinutes()/5)%12]].forEach(([id,i])=>{const c=$(id);c.scrollTo({top:i*ROW,behavior:instant?'instant':'smooth'});drum(c)});setTimeout(()=>quiet=false,150)}
+['wH','wM'].forEach(id=>{const c=$(id);let tm;
+  c.addEventListener('scroll',()=>{requestAnimationFrame(()=>drum(c));clearTimeout(tm);tm=setTimeout(()=>{if(quiet||!OPEN||OPEN[1]!=='T')return;
+    const i=Math.max(0,Math.min(c.children.length-1,Math.round(c.scrollTop/ROW))),side=OPEN[0],d=new Date(F[side]);
+    if(id==='wH')d.setHours(i);else d.setMinutes(i*5);setSide(side,d)},90)},{passive:true});
+  c.addEventListener('click',e=>{const el=e.target.closest('.wc div');if(el)c.scrollTo({top:[...c.children].indexOf(el)*ROW,behavior:'smooth'})})});
+/* reminder: an iOS pop-up button (Apple HIG: a flat list of mutually exclusive options, the button shows the current choice) */
+const CK='<svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6.5 5 10l7.5-8"/></svg>';
+function openMenu(){const m=$('menu'),b=$('fRem'),r=rectIn(b),st=$('sheet').scrollTop;
+  m.innerHTML=REM.map((t,i)=>`<button type="button" role="option" aria-selected="${i===F.rem}" data-r="${i}"><span>${i===F.rem?CK:''}</span>${t}</button>`).join('');
+  const h=REM.length*44,top=Math.max(64,r.t-st-h-8);m.style.left=(r.l+r.w-248)+'px';m.style.top=top+'px';m.style.transformOrigin=`100% ${Math.min(h,r.t-st-top)}px`;
+  m.offsetHeight;m.classList.add('on');cls('mcatch','on');b.classList.add('on')}
+function closeMenu(){$('menu').classList.remove('on');cls('mcatch','on',false);$('fRem').classList.remove('on')}
+$('fRem').addEventListener('click',()=>{collapse();$('menu').classList.contains('on')?closeMenu():openMenu()});
+$('mcatch').addEventListener('click',closeMenu);
+$('menu').addEventListener('click',async e=>{const b=e.target.closest('[data-r]');if(!b)return;F.rem=+b.dataset.r;
+  $('menu').querySelectorAll('[data-r]').forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);x.firstElementChild.innerHTML=on?CK:''});paint();await new Promise(r=>setTimeout(r,140));closeMenu()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();collapse()}});
+function resetForm(){$('fTitle').value='AI & the designer role';F.s=new Date(2026,10,30,18,0);F.e=new Date(2026,10,30,19,0);F.rem=5;closeMenu();
+  collapse();$('sheet').scrollTop=0;
+  const c=$('fCall');c.classList.remove('off');c.setAttribute('aria-checked','true');paint()}
+$('fCall').addEventListener('click',()=>{const c=$('fCall'),off=c.classList.toggle('off');c.setAttribute('aria-checked',String(!off))});
+$('fTitle').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('fTitle').addEventListener('focus',()=>{collapse();closeMenu()});
+addEventListener('message',e=>{if(e.data&&e.data.xp==='reset')play()});
+if(PLAY)play();
+else if(QS.get('cam'))document.querySelector(`[data-cam=${QS.get('cam')}]`).click();else start();
+</script>
+</body>
+</html>

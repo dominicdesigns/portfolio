@@ -1,0 +1,79 @@
+.header {
+  display: flex;
+  justify-content: center;
+  padding: 40px 40px 64px;
+}
+
+.headerInner {
+  width: 100%;
+  max-width: 1024px;
+}
+
+/* last card to footer: 96px at every size (as live) */
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 96px;
+  padding: 0 40px 48px; /* +8px: the live footer's bottom padding */
+}
+
+.container > * {
+  width: 100%;
+  max-width: 1024px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.title {
+  margin: 0;
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+@media (max-width: 767.98px) {
+  .header {
+    padding: 32px 32px 64px;
+  }
+
+  .container {
+    padding: 0 32px 40px;
+  }
+
+  .title {
+    line-height: 40px;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .header {
+    padding: 24px 24px 64px;
+  }
+
+  .container {
+    padding: 0 24px 32px;
+  }
+
+  .content {
+    gap: 32px;
+  }
+
+  .title {
+    font-size: 32px;
+    line-height: 36px;
+  }
+}
+
+/* live sets the playground to one card per row below 768px (its own CSS only does so below 600px) */
+@media (max-width: 767.98px) {
+  .content :global(.xpx .grid) {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,50 @@
+/* 3D hero ("Four corners"). Global class names: the scene script and the phrase highlight look for them. */
+
+.fc-think{font-size:14px!important;line-height:20px!important}
+/* Framer pages have a 12px base size; the scene's text is laid out against it */
+.fc-root{font-size:12px}
+
+/* the headline is part of the page's own HTML, so it paints immediately; the scene adopts the same spot once it is running */
+.fc-pre{position:absolute;inset:0;pointer-events:none;container-type:inline-size;z-index:3}
+.fc-pre .c{position:absolute;left:var(--g);bottom:var(--g);width:330px;font-size:12px;font-family:"Inter Display","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:var(--ink);contain:layout style}
+.fc-pre p{margin:0}
+.fc-pre .hi{font-weight:600;font-size:20px;line-height:1.4}
+.fc-pre .sub{font-weight:400;font-size:20px;line-height:1.45;color:var(--muted);margin:0 0 16px;overflow-wrap:anywhere}
+.fc-pre .hint{display:inline-flex;gap:8px;align-items:baseline;font-weight:500;font-size:13px;line-height:1.35;color:var(--muted)}
+.fc-pre .hint::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none;transform:translateY(-1px)}
+@container (max-width:899.98px){
+  .fc-pre .c{left:var(--gn);right:var(--gn);width:auto;bottom:calc(var(--gn) + 16px + env(safe-area-inset-bottom,0px))}
+  .fc-pre .hi,.fc-pre .sub{font-size:17px}
+  .fc-pre .sub{margin-bottom:10px}
+}
+
+/* the name and the sentence blur in as one line of motion, word by word */
+.fc-pre .hi .fc-st-c,.fc-pre .sub .fc-st-c{will-change:opacity,filter;animation:fc-st-in .7s cubic-bezier(.2,.65,.3,1) both;animation-delay:calc(var(--i) * var(--s,18ms) + var(--b,0ms) - var(--o,0ms))}
+.fc-st-w{display:inline-block;white-space:nowrap}
+.fc-st-c{display:inline-block}
+/* words fade and sharpen in place: no upward slide, so the text never moves on load */
+@keyframes fc-st-in{from{opacity:.02;filter:blur(6px)}to{opacity:1;filter:blur(0)}}
+.fc-pre .hi,.fc-root .copy .hi{pointer-events:auto;width:fit-content;cursor:default}
+.fc-staging .copy{visibility:hidden!important}
+@media (prefers-reduced-motion:reduce){.fc-st-c{animation:none!important}}
+.fc-root.fc-narrow .copy{translate:none!important}
+
+/* loader: the page shows at once; only the room area runs a dots room with a percentage, then the real room rises in */
+[data-fc-loading] .scene{-webkit-mask-image:var(--fc-reveal,linear-gradient(transparent,transparent));mask-image:var(--fc-reveal,linear-gradient(transparent,transparent))}
+html[data-theme-anim] [data-fc-loading].fc-root .scene canvas{view-transition-name:none!important}
+.fch{position:absolute;left:50%;top:0;transform:translateX(-50%);text-align:center;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+.fch.on{opacity:1}
+.fch.on.out{opacity:0;transform:translateX(-50%) translateY(8px)}
+.fch .pct{font:400 12px/16px "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.04em;text-transform:uppercase;font-variant-numeric:tabular-nums;color:var(--ink)}
+.fch .lbl{margin-top:8px;font:500 14px/20px "Inter Display","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:var(--muted);white-space:nowrap}
+.fch .track{width:96px;height:2px;margin:16px auto 0;border-radius:2px;background:rgba(128,128,128,.25);overflow:hidden}
+.fch .fill{height:100%;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+
+/* light/dark switch: the 3D room gets its own layer (so its canvas doesn't show as a box in the page snapshot).
+   The old room stays until the circle (theme.ts) reaches it, and the live new room is revealed inside the circle. */
+html[data-theme-anim] .fc-root .scene canvas{view-transition-name:fc-room}
+html[data-theme-anim]::view-transition-group(fc-room),html[data-theme-anim]::view-transition-image-pair(fc-room){animation:none}
+html[data-theme-anim]::view-transition-old(fc-room){animation:none;opacity:1}
+html[data-theme-anim]::view-transition-new(fc-room){animation:none;opacity:1;mix-blend-mode:normal;-webkit-mask:radial-gradient(circle closest-side,#000 90%,transparent) 0 0/0 0 no-repeat;mask:radial-gradient(circle closest-side,#000 90%,transparent) 0 0/0 0 no-repeat}
+
+.fc-failed{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8a8a8a;font:500 13px/1.4 "Inter Display","Inter",system-ui,sans-serif;pointer-events:none}
