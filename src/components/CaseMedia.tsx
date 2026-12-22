@@ -16,20 +16,48 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
   const [near, setNear] = useState(false);
   const [playing, setPlaying] = useState(false);
 
+  /* videos only start downloading once the page (and the 3D scene) has loaded and the browser is idle,
+     and only when the tile is about to scroll into view (300px ahead), so they never compete with the first view */
   useEffect(() => {
     const v = ref.current?.parentElement;
     if (!v) return;
-    const io = new IntersectionObserver(
-      (es) => {
-        if (es.some((e) => e.isIntersecting)) {
-          setNear(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "800px 0px" },
-    );
-    io.observe(v);
-    return () => io.disconnect();
+    let io: IntersectionObserver | null = null;
+    let idle = 0;
+    const watch = () => {
+      io = new IntersectionObserver(
+        (es) => {
+          if (es.some((e) => e.isIntersecting)) {
+            setNear(true);
+            io?.disconnect();
+          }
+        },
+        { rootMargin: "300px 0px" },
+      );
+      io.observe(v);
+    };
+    let poll = 0;
+    let cap = 0;
+    const whenIdle = () => {
+      clearInterval(poll);
+      clearTimeout(cap);
+      idle = typeof requestIdleCallback === "function" ? requestIdleCallback(watch, { timeout: 1500 }) : setTimeout(watch, 300) as unknown as number;
+    };
+    /* on Home, also wait for the 3D room to finish building (it marks itself fc-built), at most 6s */
+    const afterLoad = () => {
+      if (!document.querySelector(".fc-pre") || document.querySelector(".fc-built")) return whenIdle();
+      poll = window.setInterval(() => document.querySelector(".fc-built") && whenIdle(), 250);
+      cap = window.setTimeout(whenIdle, 6000);
+    };
+    if (document.readyState === "complete") afterLoad();
+    else addEventListener("load", afterLoad, { once: true });
+    return () => {
+      removeEventListener("load", afterLoad);
+      clearInterval(poll);
+      clearTimeout(cap);
+      if (typeof cancelIdleCallback === "function") cancelIdleCallback(idle);
+      clearTimeout(idle);
+      io?.disconnect();
+    };
   }, []);
 
   useEffect(() => {
