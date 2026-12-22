@@ -21,8 +21,9 @@ import {
   SeeNext,
 } from "@/components/case/blocks";
 import s from "@/components/case/Case.module.css";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "Lisk Mobile - Domenico Loia" };
+export const metadata = pageMeta("/lisk", "Lisk Mobile - Domenico Loia");
 
 const M = "/media/case/lisk";
 /* the original files from Framer: re-encoding them only made them larger */

@@ -2,8 +2,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ExperimentsPlayground from "@/components/experiments/ExperimentsPlayground";
 import styles from "./page.module.css";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "Domenico Loia - Portfolio" };
+export const metadata = pageMeta("/experiments", "Domenico Loia - Portfolio");
 
 export default function ExperimentsPage() {
   return (

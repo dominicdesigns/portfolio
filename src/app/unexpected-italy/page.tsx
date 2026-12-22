@@ -3,8 +3,9 @@ import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 import { Hero, Stack, SectionTitle, Lead, Picture } from "@/components/case/blocks";
 import s from "@/components/case/Case.module.css";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "Unexpected Italy - Domenico Loia" };
+export const metadata = pageMeta("/unexpected-italy", "Unexpected Italy - Domenico Loia");
 
 const M = "/media/case/unexpected-italy";
 

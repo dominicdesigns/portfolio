@@ -6,8 +6,10 @@ import FloatingDock from "@/components/dock/FloatingDock";
 import PageSwipe from "@/components/PageSwipe";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://domenicoloia.com"),
   title: "Domenico Loia - Portfolio",
   description: "Work of Domenico Loia.",
+  robots: { "max-image-preview": "large" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

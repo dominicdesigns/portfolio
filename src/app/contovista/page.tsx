@@ -20,8 +20,9 @@ import {
   SeeNext,
 } from "@/components/case/blocks";
 import s from "@/components/case/Case.module.css";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "Contovista - Domenico Loia" };
+export const metadata = pageMeta("/contovista", "Contovista - Domenico Loia");
 
 const M = "/media/case/contovista";
 const png = (name: string) => ({ src: `${M}/${name}-2048.png`, srcSet: `${M}/${name}-1024.png 1024w, ${M}/${name}-2048.png 2048w` });

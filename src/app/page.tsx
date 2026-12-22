@@ -6,6 +6,9 @@ import Footer from "@/components/Footer";
 import CaseStudy from "@/components/CaseStudy";
 import { CASES } from "@/content/cases";
 import styles from "./page.module.css";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta("/");
 
 export default function Home() {
   return (

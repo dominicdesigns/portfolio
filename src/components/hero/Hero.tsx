@@ -407,9 +407,10 @@ export default function Hero() {
           </h1>
           <p
             className="sub"
-            aria-label={texts.subIdle}
             style={{ ["--s" as string]: step, ["--b" as string]: SUB_DELAY + "ms" } as CSSProperties}
           >
+            {/* screen readers read the whole sentence once; the animated words are hidden from them */}
+            <span className="sr-only">{texts.subIdle}</span>
             <Stagger text={texts.subIdle} />
           </p>
           <p className="hint">{texts.hint}</p>

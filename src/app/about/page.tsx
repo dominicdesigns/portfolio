@@ -9,6 +9,7 @@ import TowerStamp from "@/components/about/TowerStamp";
 import WorkflowKit from "@/components/about/WorkflowKit";
 import PersonalPhotos from "@/components/about/PersonalPhotos";
 import styles from "./page.module.css";
+import { pageMeta } from "@/lib/seo";
 
 const img = (name: string, w: number, h: number) => `/images/about/${name}.jpg?width=${w}&height=${h}`;
 
@@ -67,6 +68,8 @@ const TOOLS = [
   { name: "Paper", use: "Design Tool", logo: "tool-paper.svg" },
   { name: "Storybook", use: "UI Framework", logo: "tool-storybook.svg" },
 ];
+
+export const metadata = pageMeta("/about");
 
 export default function About() {
   return (

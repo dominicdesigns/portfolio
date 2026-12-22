@@ -3,8 +3,9 @@ import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 import { Hero, Stack, SectionTitle, Lead, Subhead, BulletList, Picture } from "@/components/case/blocks";
 import s from "@/components/case/Case.module.css";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "Aiaibot - Domenico Loia" };
+export const metadata = pageMeta("/aiaibot", "Aiaibot - Domenico Loia");
 
 const M = "/media/case/aiaibot";
 

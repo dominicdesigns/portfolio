@@ -990,7 +990,7 @@ function start(stage,opts){
     [[-1,'Previous case study'],[1,'Next case study']].forEach(([d,l])=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',l);b.innerHTML=chev(d);b.addEventListener('click',()=>{csShow(csIdx+d);csSlideT=performance.now()});nav.appendChild(b)});
     if(CS.length<2)nav.style.display='none';
     csEl.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();csShow(csIdx+(e.key==='ArrowLeft'?-1:1));csSlideT=performance.now()}});
-    const body=document.createElement('a');body.className='body';head.append(eb,nav);card.append(head,body);csEl.appendChild(card);
+    const body=document.createElement('a');body.className='body';body.href=(CS[0]&&CS[0].href)||'/work';body.setAttribute('aria-label',CS[0]?CS[0].title+' case study':'Selected work');head.append(eb,nav);card.append(head,body);csEl.appendChild(card);
     ['pointerenter','focusin'].forEach(e=>csEl.addEventListener(e,()=>{csHold=true}));['pointerleave','focusout'].forEach(e=>csEl.addEventListener(e,()=>{csHold=false}));
     ['pointerdown','pointerup','click'].forEach(e=>csEl.addEventListener(e,ev=>ev.stopPropagation()));['pointerdown','click','keydown','wheel','touchstart'].forEach(e=>csEl.addEventListener(e,()=>{csTouch=performance.now()},{passive:true}))}
   const csArrow='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
@@ -1146,12 +1146,24 @@ function start(stage,opts){
   const checkVis=()=>{const r=stage.getBoundingClientRect(),v=r.bottom>0&&r.top<innerHeight&&r.width>0;if(v!==vis){vis=v;v?run():stop()}};
   const onRes=()=>{size();if(ready)render();checkVis()},onVis=()=>{document.hidden?stop():run()};
   addEventListener('resize',onRes);addEventListener('scroll',checkVis,{passive:true});document.addEventListener('visibilitychange',onVis);
+  /* compile every material's shader before the reveal, a few at a time, so neither the page nor the
+     reveal freezes on one long compile (the result is identical: three reuses the compiled programs) */
+  const reveal=()=>{if(dead)return;
   update(.016,0);render();ready=true;
   if(loadEl){loadEl.classList.add('out');setTimeout(()=>loadEl.remove(),500)}
   if(typeof opts.onReady==='function')setTimeout(()=>opts.onReady(),0);
   setTimeout(()=>stage.classList.add('fc-ready'),reduced?0:700);
   if(intro.done)setTimeout(()=>say(TX.greeting,3600),400);
-  run();
+  run();};
+  (function prewarm(){const seen=new Set(),todo=[];
+    /* match the state the room is drawn in: the lamps set by one update, every item shown */
+    update(.016,0);const shown=intro.items.map(it=>it.o.visible);intro.items.forEach(it=>it.o.visible=true);
+    scene.traverse(o=>{const ms=o.material?[].concat(o.material):[];for(const m of ms)if(m&&!seen.has(m)){seen.add(m);todo.push(o)}});
+    let i=0;const step=()=>{if(dead)return;const t0=performance.now();
+      try{while(i<todo.length&&performance.now()-t0<12){const o=todo[i++];scene.traverse=function(cb){cb(o)};renderer.compile(scene,cam);delete scene.traverse}}
+      catch(e){delete scene.traverse;i=todo.length}
+      if(i<todo.length)setTimeout(step,0);else{intro.items.forEach((it,k)=>it.o.visible=shown[k]);reveal()}};
+    step()})();
   window.__scene={st,pos,update,render,goTo,setFit,cam,cfg,nav,size,av,intro,hands,screen,renderer};
   return {setNight(v){NIGHT.on=!!v},refresh(){subEl.textContent=FITS.none.sub;for(const q in btns){btns[q].setAttribute('aria-label',TX.labels[q]);btns[q].lastChild.textContent=TX.labels[q]}size();render()},
     destroy(){dead=true;if(csHost)csHost.remove();removeEventListener('scroll',csDirty);removeEventListener('resize',csDirty);stop();ro.disconnect();removeEventListener('keydown',onKey);removeEventListener('resize',onRes);removeEventListener('scroll',checkVis);document.removeEventListener('visibilitychange',onVis);renderer.dispose();if(renderer.forceContextLoss)renderer.forceContextLoss()}};

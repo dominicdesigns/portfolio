@@ -3,8 +3,9 @@ import Footer from "@/components/Footer";
 import ProjectCard from "@/components/work/ProjectCard";
 import { WORK } from "@/content/work";
 import styles from "./page.module.css";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "Domenico Loia - Portfolio" };
+export const metadata = pageMeta("/work", "Domenico Loia - Portfolio");
 
 export default function WorkPage() {
   return (

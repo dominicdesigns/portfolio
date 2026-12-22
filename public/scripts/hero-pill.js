@@ -11,7 +11,7 @@ function pillGap(o){let sp=0;const r=document.createRange(),a=o.nextSibling,b=o.
    hover (mouse) or tap (touch) shows a tooltip. Ported from the Framer custom code "Hero phrase highlight". */
 (()=>{const PHRASE='end-to-end digital experiences',TIP='I take ideas from strategy to launch, thinking in systems. I stay close to users, using AI to sharpen the problem and test features sooner.';
 const H=document.documentElement;let tip=null,cur=null,hideT=0;
-const mkPill=()=>{const o=document.createElement('span');o.className='dl-pill';o.tabIndex=0;o.setAttribute('role','button');o.setAttribute('aria-describedby','dl-tip');const inner=document.createElement('span');inner.className='dl-pill-in';o.appendChild(inner);return [o,inner]};
+const mkPill=()=>{const o=document.createElement('span');o.className='dl-pill';o.tabIndex=0;o.setAttribute('role','button');o.setAttribute('aria-label',PHRASE);o.setAttribute('aria-describedby','dl-tip');const inner=document.createElement('span');inner.className='dl-pill-in';o.appendChild(inner);return [o,inner]};
 const WORDS=PHRASE.split(' ');
 const wrap=()=>{document.querySelectorAll('.fc-root .sub,.fc-pre .sub').forEach(p=>{if(p.querySelector('.dl-pill'))return;
   const kids=[...p.childNodes],ws=kids.filter(n=>n.nodeType===1);const k=ws.findIndex((w,i)=>WORDS.every((x,j)=>ws[i+j]&&ws[i+j].textContent.trim()===x));

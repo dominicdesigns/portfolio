@@ -82,7 +82,7 @@ function gridFor(content: Content[]) {
   content.forEach((c, i) => {
     const d = DEF[i];
     const t = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
-    if (t(c.title)) g = g.replace(`<h3>${esc(d.title)}</h3>`, `<h3>${esc(c.title!.trim())}</h3>`);
+    if (t(c.title)) g = g.replace(`<h2>${esc(d.title)}</h2>`, `<h2>${esc(c.title!.trim())}</h2>`);
     if (t(c.line)) g = g.replace(`<p>${esc(d.line)}</p>`, `<p>${esc(c.line!.trim())}</p>`);
     if (t(c.tags)) {
       const old = d.tags
@@ -95,7 +95,7 @@ function gridFor(content: Content[]) {
         .filter(Boolean)
         .map((x) => `<span>${esc(x)}</span>`)
         .join("");
-      const at = g.indexOf(`<h3>`, g.indexOf(`data-i="${i}"`));
+      const at = g.indexOf(`<h2>`, g.indexOf(`data-i="${i}"`));
       const j = g.indexOf(old, at);
       if (j > -1) g = g.slice(0, j) + neu + g.slice(j + old.length);
     }
