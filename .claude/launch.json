@@ -1,0 +1,35 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "portfolio",
+      "runtimeExecutable": "/Users/domenicoloia/.local/node/bin/npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3000"
+      ],
+      "env": {
+        "PATH": "/Users/domenicoloia/.local/node/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      },
+      "port": 3000
+    },
+    {
+      "name": "portfolio-prod",
+      "runtimeExecutable": "/Users/domenicoloia/.local/node/bin/npm",
+      "runtimeArgs": [
+        "run",
+        "start",
+        "--",
+        "--port",
+        "3100"
+      ],
+      "env": {
+        "PATH": "/Users/domenicoloia/.local/node/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      },
+      "port": 3100
+    }
+  ]
+}
