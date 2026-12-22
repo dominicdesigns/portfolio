@@ -46,6 +46,9 @@ export function runLoader(
     [1, "Welcome in"],
   ];
   const DOT = "#8a8a8a";
+  /* the progress bar takes the glow colours: the hero phrase's corner colours by day, indigo to periwinkle at night */
+  const BAR = NIGHT ? ["#5f78e0", "#a9b9f2"] : ["#7BA6D6", "#5E9FAA"];
+  fillEl.style.background = "linear-gradient(90deg," + BAR[0] + "," + BAR[1] + ")";
   /* the dots room, on the real flat's floor plan (7.4 x 5, walls 2.5 high at the back and left) */
   const FX = 3.7,
     FZ = 2.5,

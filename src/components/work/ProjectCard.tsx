@@ -2,6 +2,9 @@ import Link from "next/link";
 import type { WorkCard, WorkMedia } from "@/content/work";
 import LetterCascadeTag from "./LetterCascadeTag";
 import styles from "./ProjectCard.module.css";
+import { optimized, largest, posterUrl } from "@/lib/img";
+
+const CARD = "(max-width: 767.98px) calc(100vw - 48px), 488px";
 
 /* Port of the Framer component "Card/Project". On desktop, hovering the card
    turns the media grey and brings up an arrow button; hovering the button
@@ -12,12 +15,12 @@ export default function ProjectCard({ c, media }: { c: WorkCard; media?: WorkMed
     <Link href={`/${c.slug}`} className={styles.card}>
       <div className={styles.media}>
         {m.kind === "video" ? (
-          <video src={m.src} poster={m.poster} autoPlay loop muted playsInline preload="auto" aria-hidden="true" />
+          <video src={m.src} poster={posterUrl(m.poster, 640)} autoPlay loop muted playsInline preload="auto" aria-hidden="true" />
         ) : (
-          // pre-sized files with their own srcSet (and an animated GIF), so next/image adds nothing here
+          // through the image optimizer, except the animated GIF which passes through as is
           <picture>
-            {m.mobile && <source media="(max-width: 767.98px)" srcSet={m.mobile.srcSet ?? m.mobile.src} sizes="100vw" />}
-            <img src={m.src} srcSet={m.srcSet} sizes="(max-width: 767.98px) 100vw, 488px" alt="" draggable={false} />
+            {m.mobile && <source media="(max-width: 767.98px)" {...srcOnly(optimized(largest(m.mobile.src, m.mobile.srcSet), "calc(100vw - 48px)"))} />}
+            <img {...optimized(largest(m.src, m.srcSet), CARD)} alt="" loading="lazy" decoding="async" draggable={false} />
           </picture>
         )}
         <span className={styles.button} aria-hidden="true">
@@ -42,4 +45,9 @@ export default function ProjectCard({ c, media }: { c: WorkCard; media?: WorkMed
       </div>
     </Link>
   );
+}
+
+/* a <source> takes srcSet and sizes only */
+function srcOnly(o: { src: string; srcSet?: string; sizes: string }) {
+  return { srcSet: o.srcSet ?? o.src, sizes: o.sizes };
 }

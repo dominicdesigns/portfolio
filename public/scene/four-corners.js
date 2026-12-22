@@ -57,7 +57,8 @@ function workScreen(){return tex(1280,704,(g,w,h)=>{
   g.fillStyle='#211f1e';rr(g,x0+44,240,w-x0-70,150,8);const cols=['#c98a6b','#8fb4d9','#b9b4aa','#9cc59a'];for(let i=0;i<7;i++){g.fillStyle='#55514b';g.font='500 11px ui-monospace,Menlo,monospace';g.fillText(String(i+12),x0+54,262+i*19);let x=x0+82+(i%3)*14;for(let k=0;k<3;k++){const l=30+((i*53+k*31)%80);g.fillStyle=cols[(i+k)%4];rr(g,x,253+i*19,l,7,3);x+=l+8}}
   row(424,'#7fb77e','Run preview','localhost · 2 states checked');row(478,'#d97757','Add the empty state…');
   g.strokeStyle='#4a4641';g.lineWidth=1.5;g.lineCap='butt';rr(g,x0+20,h-78,w-x0-40,54,12,true);g.fillStyle='#7d7972';g.font='500 14px Inter,system-ui,sans-serif';g.fillText('Reply to Claude',x0+38,h-46);g.fillStyle='#d97757';rr(g,w-62,h-66,30,30,8)})}
-function laptopScreen(){return tex(512,320,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#f2b45c');q.addColorStop(.55,'#d5683a');q.addColorStop(1,'#3b2230');g.fillStyle=q;g.fillRect(0,0,w,h);for(let r=0;r<4;r++)for(let c=0;c<7;c++){g.fillStyle=icons[(r*7+c*3)%12];rr(g,96+c*48,46+r*50,28,28,8)}g.fillStyle='rgba(255,255,255,.28)';rr(g,160,278,192,26,9)})}
+/* the iPad wallpaper is the site's dark mode: near black with the same two blue glows from the top */
+function laptopScreen(){return tex(512,320,(g,w,h)=>{g.fillStyle='#0f0f0f';g.fillRect(0,0,w,h);const glow=(cx,cy,rx,ry,c,a)=>{g.save();g.translate(cx,cy);g.scale(1,ry/rx);const q=g.createRadialGradient(0,0,0,0,0,rx);q.addColorStop(0,'rgba('+c+','+a+')');q.addColorStop(.7,'rgba('+c+',0)');g.fillStyle=q;g.fillRect(-rx,-rx,2*rx,2*rx);g.restore()};g.globalCompositeOperation='lighter';glow(w*.72,-h*.06,w*.75,h*.58*1.6,'34,52,128',.85);glow(w*.18,0,w*.55,h*.44*1.6,'22,34,92',.8);glow(w*.8,h*.02,w*.22,h*.2*1.6,'190,205,250',.1);g.globalCompositeOperation='source-over';for(let r=0;r<4;r++)for(let c=0;c<7;c++){g.fillStyle=icons[(r*7+c*3)%12];rr(g,96+c*48,46+r*50,28,28,8)}g.fillStyle='rgba(255,255,255,.28)';rr(g,160,278,192,26,9)})}
 function posterTex(i){return tex(256,352,(g,w,h)=>{g.fillStyle='#f1eee8';g.fillRect(0,0,w,h);const G=(a,b,c)=>{const q=g.createLinearGradient(0,60,w,h-40);q.addColorStop(0,a);q.addColorStop(.5,b);q.addColorStop(1,c);return q};
   if(i===0){g.fillStyle=G('#2b6fd6','#f2c230','#e2452f');g.beginPath();g.moveTo(40,50);g.bezierCurveTo(150,20,120,120,216,60);g.lineTo(216,300);g.lineTo(40,300);g.fill();g.strokeStyle='#fff';g.lineWidth=7;g.strokeRect(92,130,62,110);g.beginPath();g.arc(160,190,26,-1.2,1.2);g.stroke();g.beginPath();g.moveTo(92,130);g.lineTo(72,100);g.lineTo(140,100);g.stroke()}
   if(i===1){g.fillStyle=G('#f2b530','#ee6a2c','#d43a4b');g.beginPath();g.ellipse(128,110,34,44,0,0,7);g.fill();g.beginPath();g.ellipse(128,200,58,52,0,0,7);g.fill();g.beginPath();g.ellipse(128,275,46,34,0,0,7);g.fill();g.fillRect(108,40,40,40)}
@@ -543,7 +544,7 @@ const CSS=`/* colours come from the portfolio's design tokens when the scene run
 .fc-root .scene canvas.fc-spot{cursor:pointer}
 .fc-root .scene canvas.fc-av{cursor:grab}
 .fc-root .scene canvas.grabbing{cursor:grabbing}
-.fc-root .bubble{position:absolute;left:0;top:0;padding:8px 13px;border-radius:14px;background:var(--ink);color:var(--bg);font:500 13px/1.3 "Inter Display","Inter",system-ui,sans-serif;width:max-content;max-width:min(240px,calc(100% - 24px));pointer-events:none;opacity:0;transition:opacity .18s;z-index:4;will-change:transform}
+.fc-root .bubble{position:absolute;left:0;top:0;padding:8px 13px;border-radius:14px;background:var(--ink);color:var(--bg);font:500 13px/1.3 "Inter Display","Inter",system-ui,sans-serif;width:max-content;max-width:min(240px,calc(100% - 24px));text-wrap:pretty;pointer-events:none;opacity:0;transition:opacity .18s;z-index:4;will-change:transform}
 .fc-root .bubble.on{opacity:1}
 /* every bubble trails off the same way: two round dots */
 .fc-root .bubble::after{content:"";position:absolute;left:var(--tx,50%);bottom:-12px;width:8px;height:8px;border-radius:50%;background:inherit;transform:translateX(-50%)}
@@ -852,7 +853,10 @@ function start(stage,opts){
   const ud=(o,k)=>{for(;o&&o!==root;o=o.parent)if(o.userData[k]!==undefined)return o.userData[k]};
   const queues={};let lastLine='';
   function next(list,key){const q=queues[key]||(queues[key]=[]);if(!q.length){const s=list.slice();for(let i=s.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[s[i],s[j]]=[s[j],s[i]]}if(s.length>1&&s[0]===lastLine)s.push(s.shift());q.push(...s)}return q.shift()}
-  function say(t,ms,think){if(t&&t[0]==='@')t=TX[t.slice(1)];if(!t)return;if(st.sit&&st.seat&&st.seat.kind==='desk')st.csSaid=(st.csSaid||0)+1;lastLine=t;bubble.textContent=t;bubble.classList.toggle('think',!!think);bw=bubble.offsetWidth;bh=bubble.offsetHeight;bubble.classList.add('on');sayT=Math.max(ms||2400,1600+t.length*60,think?3600:0)/1000;placeBubble()}
+  /* a line that doesn't fit on one row breaks between its two sentences, never leaving one word alone below */
+  function splitLines(t){const m=/^(.+?[.?!])\s+(\S.*)$/.exec(t);if(!m)return;bubble.style.whiteSpace='nowrap';const one=bubble.offsetHeight;bubble.style.whiteSpace='';
+    if(bubble.offsetHeight<=one)return;bubble.textContent='';bubble.append(m[1],document.createElement('br'),m[2])}
+  function say(t,ms,think){if(t&&t[0]==='@')t=TX[t.slice(1)];if(!t)return;if(st.sit&&st.seat&&st.seat.kind==='desk')st.csSaid=(st.csSaid||0)+1;lastLine=t;bubble.textContent=t;bubble.classList.toggle('think',!!think);splitLines(t);bw=bubble.offsetWidth;bh=bubble.offsetHeight;bubble.classList.add('on');sayT=Math.max(ms||2400,1600+t.length*60,think?3600:0)/1000;placeBubble()}
   /* outfit changes as I turn once on the spot; the swap happens at the half turn */
   function setFit(f,quiet){if(f===st.fit)return;const now=f==='none'||f==='relax'?'designer':f;st.fit=f;if(st.swap&&!st.swap.done)st.swap.to=now;else if(st.look!==now)st.swap={t:0,to:now,done:false};if(!quiet)say(FITS[f].hello)}
   const onFloor=()=>Math.abs(pos.y)<.012&&!st.sit;
@@ -927,7 +931,43 @@ function start(stage,opts){
   function finishIntro(){intro.done=true;stage.classList.add('fc-built');for(const it of intro.items){it.o.visible=true;it.o.scale.copy(it.s);it.o.position.copy(it.p)}av.g.visible=shb.visible=true;av.g.scale.setScalar(1);freeze();renderer.shadowMap.needsUpdate=true;
     setTimeout(()=>{if(!dead)say(TX.greeting,3600)},250)}
   /* everything that never moves keeps its matrix, so each frame only updates me, the oven door and the tray */
-  function freeze(){const live=new Set([av.g,shb,BK.door,BK.tray,BK.dough,cfg.chair]);const walk=o=>{if(live.has(o))return;o.updateMatrix();o.matrixAutoUpdate=false;o.children.forEach(walk)};root.children.forEach(walk)}
+  function freeze(){const live=new Set([av.g,shb,BK.door,BK.tray,BK.dough,cfg.chair]);const walk=o=>{if(live.has(o))return;o.updateMatrix();o.matrixAutoUpdate=false;o.children.forEach(walk)};root.children.forEach(walk);mergeStatic(live)}
+  /* draw calls: the room is ~900 small meshes, and most never move. Each group of still, opaque meshes that share a
+     material becomes one mesh (same material, same shadows), so a frame costs a few dozen draws instead of ~900.
+     The originals stay where they are on layer 1: the camera and the shadow map skip them, the pointer ray still hits
+     them, so hover, clicks and drops behave as before. */
+  let merged=false;
+  const mergeOk=o=>{const g=o.geometry,mt=o.material;if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||!g||!g.isBufferGeometry||Array.isArray(mt)||!mt||mt.visible===false||mt.transparent||o.customDepthMaterial||o.customDistanceMaterial||o.children.length||(g.morphAttributes&&Object.keys(g.morphAttributes).length))return false;
+    for(const n in g.attributes){const at=g.attributes[n];if(at.isInterleavedBufferAttribute||!(at.array instanceof Float32Array))return false}return !!g.attributes.position};
+  const mergeKey=o=>{const g=o.geometry;return [o.material.uuid,Object.keys(g.attributes).sort().map(n=>n+g.attributes[n].itemSize).join(','),o.castShadow?1:0,o.receiveShadow?1:0,o.renderOrder,o.frustumCulled?1:0].join('|')};
+  /* bakes each mesh's transform (relative to `host`) into one geometry per group and adds it to `host` */
+  const mergeQ=[];let mergeRun=false;
+  /* merging is spread over short slices of idle time, so it never blocks scrolling or taps */
+  function mergeInto(host,groups,rel){for(const list of groups.values())if(list.length>1)mergeQ.push([host,list,rel]);if(!mergeRun){mergeRun=true;setTimeout(mergeSlice,0)}}
+  function mergeSlice(){if(dead){mergeQ.length=0;mergeRun=false;return}const t0=performance.now();while(mergeQ.length&&performance.now()-t0<8){const [h,l,r]=mergeQ.shift();try{mergeOne(h,l,r)}catch(err){console.warn('scene merge skipped',err)}}
+    renderer.shadowMap.needsUpdate=true;if(mergeQ.length)setTimeout(mergeSlice,0);else mergeRun=false}
+  function mergeOne(host,list,rel){const m4=new T.Matrix4();{const o0=list[0],names=Object.keys(o0.geometry.attributes),parts=[];let total=0;
+      for(const o of list){const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();rel(m4,o);g.applyMatrix4(m4);
+        if(m4.determinant()<0){/* a mirrored copy: swap two corners of every triangle so its faces still point out */
+          for(const n of names){const at=g.attributes[n],a=at.array,sz=at.itemSize;for(let t=0;t+2<at.count;t+=3)for(let c=0;c<sz;c++){const i1=(t+1)*sz+c,i2=(t+2)*sz+c,v=a[i1];a[i1]=a[i2];a[i2]=v}}}
+        parts.push(g);total+=g.attributes.position.count}
+      const geo=new T.BufferGeometry();for(const n of names){const sz=o0.geometry.attributes[n].itemSize,arr=new Float32Array(total*sz);let off=0;for(const g of parts){arr.set(g.attributes[n].array,off);off+=g.attributes[n].array.length}geo.setAttribute(n,new T.BufferAttribute(arr,sz))}
+      parts.forEach(g=>g.dispose());geo.computeBoundingSphere();geo.computeBoundingBox();
+      const mm=new T.Mesh(geo,o0.material);mm.castShadow=o0.castShadow;mm.receiveShadow=o0.receiveShadow;mm.renderOrder=o0.renderOrder;mm.frustumCulled=o0.frustumCulled;mm.userData.skip=true;mm.userData.merged=true;mm.raycast=()=>{};
+      host.add(mm);if(host===root){mm.matrixAutoUpdate=false;mm.updateMatrix()}for(const o of list)o.layers.set(1)}}
+  function mergeStatic(live){if(merged)return;merged=true;try{
+    ray.layers.enable(1);/* first, so nothing changes if the ray isn't ready */
+    /* the room: still meshes, baked into the room group */
+    root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),groups=new Map();
+    const walk=o=>{if(live.has(o)||o.visible===false)return;if(o.matrixAutoUpdate===false&&mergeOk(o)){const k=mergeKey(o);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o)}o.children.forEach(walk)};
+    root.children.forEach(walk);
+    mergeInto(root,groups,(m,o)=>m.multiplyMatrices(inv,o.matrixWorld));
+    
+    /* me: the hair is hundreds of little curls that never move on their own; each curl group becomes a few meshes */
+    av.g.traverse(gp=>{if(!gp.isGroup)return;const kids=gp.children.filter(c=>mergeOk(c));if(kids.length<20)return;const gs=new Map();
+      for(const o of kids){o.updateMatrix();const k=mergeKey(o);if(!gs.has(k))gs.set(k,[]);gs.get(k).push(o)}
+      mergeInto(gp,gs,(m,o)=>m.copy(o.matrix))});
+    renderer.shadowMap.needsUpdate=true}catch(err){console.warn('scene merge skipped',err)}}
 
   /* start standing in the middle of the room, facing the visitor, in normal clothes */
   {pos.set(.55,0,.7);st.fit='none';st.yaw=st.yawT=faceCam();subEl.textContent=FITS.none.sub}

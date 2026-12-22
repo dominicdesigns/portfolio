@@ -1,3 +1,12 @@
+/* the frame sits 7px outside the phrase; the margin makes the visible gap to the words on each side exactly 8px,
+   whatever the space is at the current text size */
+const __gapCtx=document.createElement('canvas').getContext('2d');
+function pillGap(o){let sp=0;const r=document.createRange(),a=o.nextSibling,b=o.previousSibling;
+  /* the rendered space next to the phrase (a space at a line break has no width, so try both sides) */
+  if(a&&a.nodeType===3&&/^\s/.test(a.textContent)){r.setStart(a,0);r.setEnd(a,1);sp=r.getBoundingClientRect().width}
+  if(sp<1&&b&&b.nodeType===3&&/\s$/.test(b.textContent)){const n=b.textContent.length;r.setStart(b,n-1);r.setEnd(b,n);sp=r.getBoundingClientRect().width}
+  if(sp<1){const c=getComputedStyle(o.parentElement||o);__gapCtx.font=c.fontWeight+' '+c.fontSize+' '+c.fontFamily;sp=__gapCtx.measureText(' ').width}
+  return Math.max(0,8+7-sp).toFixed(2)+'px'}
 /* Hero phrase highlight: wraps "end-to-end digital experiences" once the intro has revealed;
    hover (mouse) or tap (touch) shows a tooltip. Ported from the Framer custom code "Hero phrase highlight". */
 (()=>{const PHRASE='end-to-end digital experiences',TIP='I take ideas from strategy to launch, thinking in systems. I stay close to users, using AI to sharpen the problem and test features sooner.';
@@ -47,7 +56,7 @@ const ready=()=>{const sub=[...document.querySelectorAll('.fc-root .sub,.fc-pre 
   if(sub.getAnimations({subtree:true}).some(a=>a.playState==='running'||a.playState==='pending'))return false
   const ws=[...sub.querySelectorAll('.fc-st-c,.fc-st-w')];if(!ws.length&&sub.closest('.fc-pre'))return false;return ws.every(w=>{const c=getComputedStyle(w);return +c.opacity>=0.99&&(c.filter==='none'||/blur\(0px\)/.test(c.filter))})&&+getComputedStyle(sub).opacity>=0.99};
 const space=()=>document.querySelectorAll('.dl-pill').forEach(o=>{const r=o.getBoundingClientRect();if(!r.width)return;const sub=o.closest('.sub').getBoundingClientRect();
-  const L=r.left-(parseFloat(o.style.marginLeft)||0),R=r.right+(parseFloat(o.style.marginRight)||0);const atStart=Math.abs(L-sub.left)<2,atEnd=sub.right-R<12;const ml=atStart?'0px':'12px',mr=atEnd?'0px':'6px';if(o.style.marginLeft!==ml)o.style.marginLeft=ml;if(o.style.marginRight!==mr)o.style.marginRight=mr});
+  const L=r.left-(parseFloat(o.style.marginLeft)||0),R=r.right+(parseFloat(o.style.marginRight)||0);const atStart=Math.abs(L-sub.left)<2,atEnd=sub.right-R<12;const g=pillGap(o),ml=atStart?'0px':g,mr=atEnd?'0px':g;if(o.style.marginLeft!==ml)o.style.marginLeft=ml;if(o.style.marginRight!==mr)o.style.marginRight=mr});
 const tick=()=>{if(!document.body)return;wrap();space();if(!H.classList.contains('dl-pill-on')&&ready())H.classList.add('dl-pill-on')};
 H.classList.add('dl-s-corner');
 tick();setInterval(tick,150);})();

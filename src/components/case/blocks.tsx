@@ -7,6 +7,7 @@ import ProjectCard from "@/components/work/ProjectCard";
 import { WORK, NEXT_MEDIA } from "@/content/work";
 import { CASE_ICONS, type CaseIcon } from "./icons";
 import s from "./Case.module.css";
+import { optimized, largest } from "@/lib/img";
 
 /* Building blocks of the case study pages. Each one mirrors a frame of the live Framer pages;
    type styles, spacing and colours are measured from domenicoloia.com. */
@@ -121,7 +122,7 @@ export function Hero({
     <InlineVideo src={media.src} poster={media.poster} ratio={media.ratio} radius={8} label={media.caption} />
   ) : (
     <div className={s.heroMedia}>
-      <ExpandMedia kind="image" src={media.src} srcSet={media.srcSet} sizes="(max-width: 1104px) 100vw, 1024px" caption={media.caption} ratio={media.ratio} background="transparent" />
+      <ExpandMedia kind="image" src={media.src} srcSet={media.srcSet} sizes="(max-width: 1104px) 100vw, 1024px" caption={media.caption} ratio={media.ratio} background="transparent" priority />
     </div>
   );
   return (
@@ -311,11 +312,10 @@ export function Picture({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
-      srcSet={srcSet}
-      sizes="(max-width: 1104px) 100vw, 1024px"
+      {...optimized(largest(src, srcSet), "(max-width: 1104px) 100vw, 1024px")}
       alt={alt}
       loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : undefined}
       className={s.picture}
       style={{ aspectRatio: String(ratio), ...(radius !== undefined ? { borderRadius: radius } : {}) }}
     />
@@ -401,3 +401,4 @@ export function SeeNext({ slugs }: { slugs: string[] }) {
     </section>
   );
 }
+

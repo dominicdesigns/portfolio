@@ -58,6 +58,19 @@ function afterLoad(): Promise<void> {
   });
 }
 
+/* resolves once the page's slide-in (PageSwipe) has finished, then waits for an idle moment */
+async function settledPage(): Promise<void> {
+  const root = document.getElementById("page-root");
+  const running = root?.getAnimations?.() ?? [];
+  if (!running.length) return;
+  await Promise.all(running.map((a) => a.finished.catch(() => undefined)));
+  await new Promise<void>((resolve) => {
+    const w = window as any;
+    if (w.requestIdleCallback) w.requestIdleCallback(() => resolve(), { timeout: 400 });
+    else setTimeout(resolve, 60);
+  });
+}
+
 /* staggered heading: the sentence follows straight after the name's two words */
 const SUB_DELAY = 120;
 const wordCount = (text: string) => String(text || "").split(/\s+/).filter(Boolean).length;
@@ -242,6 +255,9 @@ export default function Hero() {
         /* building the room is heavy work: start it once the heading has finished, so neither stutters */
         const untilIntro = introEnd.current - performance.now();
         if (untilIntro > 0) await new Promise((r) => setTimeout(r, untilIntro));
+        /* coming back from a case study, the page is still sliding in: let it finish first,
+           or the room's build freezes the slide halfway */
+        await settledPage();
         if (cancelled || !mountRef.current) return;
         scene = w.FourCorners.mount(
           mountRef.current,

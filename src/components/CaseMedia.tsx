@@ -4,9 +4,14 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Media } from "@/content/cases";
 import styles from "./CaseMedia.module.css";
+import { optimized } from "@/lib/img";
+
+/* tile widths as laid out: 24px page margins on phones, 40px up to 1104px, then a 1024px column */
+const WIDE = "(max-width: 479.98px) calc(100vw - 48px), (max-width: 1103.98px) calc(100vw - 80px), 1024px";
+const HALF = "(max-width: 479.98px) calc(50vw - 28px), (max-width: 1103.98px) calc(50vw - 44px), 508px";
 
 /* Plays only while on screen; iOS needs muted + inline as both properties and attributes. */
-function Video({ m, alt }: { m: Media; alt: string }) {
+function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -21,7 +26,7 @@ function Video({ m, alt }: { m: Media; alt: string }) {
           io.disconnect();
         }
       },
-      { rootMargin: "480px 0px" },
+      { rootMargin: "800px 0px" },
     );
     io.observe(v);
     return () => io.disconnect();
@@ -60,7 +65,7 @@ function Video({ m, alt }: { m: Media; alt: string }) {
   return (
     <div className={styles.media}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {m.poster && <img src={m.poster} alt={alt} loading="lazy" decoding="async" className={styles.cover} />}
+      {m.poster && <img {...optimized(m.poster, sizes)} alt={alt} loading="lazy" decoding="async" className={styles.cover} />}
       <video
         ref={ref}
         src={near ? m.src : undefined}
@@ -93,10 +98,10 @@ export default function CaseMedia({ name, slug, media }: { name: string; slug: s
             style={{ background: m.background }}
           >
             {video ? (
-              <Video m={m} alt={alt} />
+              <Video m={m} alt={alt} sizes={i === 0 ? WIDE : HALF} />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={m.src} alt={alt} loading="lazy" decoding="async" className={`${styles.media} ${styles.contain}`} />
+              <img {...optimized(m.src, i === 0 ? WIDE : HALF)} alt={alt} loading="lazy" decoding="async" className={`${styles.media} ${styles.contain}`} />
             )}
             {video && <i className={styles.live} title="Animated" />}
             <span className={styles.label}>{m.label}</span>

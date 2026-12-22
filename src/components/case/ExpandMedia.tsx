@@ -7,6 +7,8 @@ import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { optimized, largest } from "@/lib/img";
+import { useNear } from "./InlineVideo";
 
 const BACKDROP = "rgba(12, 12, 12, 0.95)";
 const BTN = "#4D4D4D";
@@ -24,6 +26,8 @@ const resetBtn: React.CSSProperties = {
   textAlign: "left",
   WebkitTapHighlightColor: "transparent",
 };
+
+const isImage = (k: string) => k === "image";
 
 const ExpandIcon = ({ size = 16 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flex: "none" }}>
@@ -48,6 +52,8 @@ type Props = {
   ratio?: number;
   /** inline background behind the media while it loads */
   background?: string;
+  /** the first image on the page: load it straight away */
+  priority?: boolean;
 };
 
 export default function ExpandMedia({
@@ -60,9 +66,12 @@ export default function ExpandMedia({
   radius = 12,
   ratio = 4 / 3,
   background = "rgb(236, 236, 236)",
+  priority,
 }: Props) {
+  const full = isImage(kind) ? largest(src, srcSet) : src;
   const isVideo = kind === "video";
   const inlineRef = useRef<HTMLVideoElement>(null);
+  const near = useNear(inlineRef);
   const bigRef = useRef<HTMLVideoElement>(null);
   const ovRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -259,9 +268,7 @@ export default function ExpandMedia({
                   ) : (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={src}
-                      srcSet={srcSet}
-                      sizes="100vw"
+                      {...optimized(full, "100vw")}
                       alt={alt}
                       draggable={false}
                       style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block", pointerEvents: "none" }}
@@ -362,7 +369,7 @@ export default function ExpandMedia({
         {isVideo ? (
           <video
             ref={inlineRef}
-            src={src}
+            src={near ? src : undefined}
             muted
             loop
             playsInline
@@ -377,9 +384,9 @@ export default function ExpandMedia({
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={src}
-            srcSet={srcSet}
-            sizes={sizes}
+            {...optimized(full, sizes || "(max-width: 1104px) 100vw, 1024px")}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
             alt={alt}
             draggable={false}
             style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block", pointerEvents: "none" }}
