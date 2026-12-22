@@ -1,31 +1,30 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 
-/* Holds the case-study hero's arrival motion until its image (or video poster) is decoded, so the
-   headline and the image come in together instead of the image popping in afterwards. Never waits
-   longer than 450ms, so a slow connection still sees the text straight away. */
+/* The case-study hero's text and frame animate in straight away. This only tells the CSS when the hero
+   picture (or the video's poster) is decoded, so the picture fades in then instead of popping in.
+   A picture that is already cached is marked before the first paint, so it never fades at all. */
 export default function HeroReveal({ className, children }: { className?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     let done = false;
-    const go = () => {
+    const show = () => {
       if (done) return;
       done = true;
-      requestAnimationFrame(() => el.setAttribute("data-ready", ""));
+      el.setAttribute("data-img", "");
     };
-    const timer = setTimeout(go, 450);
     const img = el.querySelector("img");
     const video = el.querySelector("video");
     const src = img ? null : video?.getAttribute("poster");
     const pic = img || (src ? Object.assign(new Image(), { src }) : null);
-    if (pic) {
-      (pic.complete && pic.naturalWidth ? Promise.resolve() : pic.decode()).then(go, go);
-    } else go();
-    return () => clearTimeout(timer);
+    if (!pic || (pic.complete && pic.naturalWidth)) return show();
+    pic.decode().then(show, show);
+    const cap = setTimeout(show, 2000);
+    return () => clearTimeout(cap);
   }, []);
 
   return (

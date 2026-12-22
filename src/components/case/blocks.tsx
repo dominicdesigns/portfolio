@@ -140,7 +140,7 @@ export function Hero({
             {/* the live site brings the headline in word by word, each one un-blurring 50ms after the last */}
             {title.split(" ").map((w, i, all) => (
               <Fragment key={i}>
-                <span className={s.heroWord} style={{ animationDelay: `${i * 50}ms` }} aria-hidden="true">
+                <span className={s.heroWord} style={{ animationDelay: `${i * 60}ms` }} aria-hidden="true">
                   {w}
                 </span>
                 {i < all.length - 1 ? " " : null}

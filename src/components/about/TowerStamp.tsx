@@ -234,7 +234,7 @@ export default function TowerStamp(props: Props) {
             {/* the stamp */}
             <div
                 className="ts-stamp"
-                role={easterEgg ? "button" : undefined}
+                role={easterEgg ? "button" : "img"}
                 tabIndex={easterEgg ? 0 : undefined}
                 aria-label={easterEgg ? "A stamp of the Montesarchio tower. Peel it" : "Stamp of the Montesarchio tower"}
                 onClick={peel}

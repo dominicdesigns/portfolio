@@ -691,41 +691,43 @@
   }
 }
 
-/* ---------- arriving on a case study: the live site's appear effect ----------
-   the title block fades in over 1s, the client and year over 1.1s, and each headline word fades in from a
-   5px blur, 50ms after the one before. Same curve as live. */
+/* ---------- arriving on a case study ----------
+   everything starts moving on the first frame after the click, on a curve that shows content straight
+   away and settles softly: the title block and tags fade in, each headline word clears from a 5px blur
+   60ms after the one before, and the media rises 12px, all settling over about 1.3 seconds. */
 .heroIn {
-  animation: caseFade 1000ms cubic-bezier(0.45, 0, 0, 1) both;
+  animation: caseFade 1200ms cubic-bezier(0.25, 1, 0.5, 1) both;
 }
 
 .heroTags {
-  animation: caseFade 1100ms cubic-bezier(0.45, 0, 0, 1) both;
+  animation: caseFade 1300ms cubic-bezier(0.25, 1, 0.5, 1) both;
 }
 
 .heroWord {
   display: inline-block;
-  animation: caseWord 1000ms cubic-bezier(0.45, 0, 0, 1) both;
+  animation: caseWord 1200ms cubic-bezier(0.25, 1, 0.5, 1) both;
   will-change: opacity, filter;
 }
 
-/* the image comes in with the words: a soft fade and an 8px rise, never a jump */
 .heroMediaIn {
-  animation: caseMedia 1000ms cubic-bezier(0.45, 0, 0, 1) 80ms both;
+  animation: caseMedia 1300ms cubic-bezier(0.25, 1, 0.5, 1) both;
   will-change: opacity, transform;
 }
 
-/* everything waits (on its first frame) until HeroReveal says the image is ready */
-.heroStage:not([data-ready]) .heroIn,
-.heroStage:not([data-ready]) .heroTags,
-.heroStage:not([data-ready]) .heroWord,
-.heroStage:not([data-ready]) .heroMediaIn {
-  animation-play-state: paused;
+/* on a first visit the picture may still be on its way: its frame arrives with the text, and the picture
+   itself fades in the moment it is decoded (instantly when it is already cached) */
+.heroMediaIn :is(img, video) {
+  transition: opacity 500ms ease-out;
+}
+
+.heroStage:not([data-img]) .heroMediaIn :is(img, video) {
+  opacity: 0;
 }
 
 @keyframes caseMedia {
   from {
-    opacity: 0.001;
-    transform: translateY(8px);
+    opacity: 0.15;
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -735,7 +737,7 @@
 
 @keyframes caseFade {
   from {
-    opacity: 0.001;
+    opacity: 0.15;
   }
   to {
     opacity: 1;
@@ -744,7 +746,7 @@
 
 @keyframes caseWord {
   from {
-    opacity: 0.001;
+    opacity: 0.15;
     filter: blur(5px);
   }
   to {
