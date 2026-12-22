@@ -57,6 +57,11 @@ const ready=()=>{const sub=[...document.querySelectorAll('.fc-root .sub,.fc-pre 
   const ws=[...sub.querySelectorAll('.fc-st-c,.fc-st-w')];if(!ws.length&&sub.closest('.fc-pre'))return false;return ws.every(w=>{const c=getComputedStyle(w);return +c.opacity>=0.99&&(c.filter==='none'||/blur\(0px\)/.test(c.filter))})&&+getComputedStyle(sub).opacity>=0.99};
 const space=()=>document.querySelectorAll('.dl-pill').forEach(o=>{const r=o.getBoundingClientRect();if(!r.width)return;const sub=o.closest('.sub').getBoundingClientRect();
   const L=r.left-(parseFloat(o.style.marginLeft)||0),R=r.right+(parseFloat(o.style.marginRight)||0);const atStart=Math.abs(L-sub.left)<2,atEnd=sub.right-R<12;const g=pillGap(o),ml=atStart?'0px':g,mr=atEnd?'0px':g;if(o.style.marginLeft!==ml)o.style.marginLeft=ml;if(o.style.marginRight!==mr)o.style.marginRight=mr});
-const tick=()=>{if(!document.body)return;wrap();space();if(!H.classList.contains('dl-pill-on')&&ready())H.classList.add('dl-pill-on')};
+/* runs only where the hero phrase is (Home), and once it's settled only re-measures when the line's width changes,
+   so it never forces layout on other pages or in the middle of an animation */
+let lastKey='',lastSub=null;
+const tick=()=>{if(!document.body)return;const sub=document.querySelector('.fc-root .sub,.fc-pre .sub');if(!sub){lastKey='';return}
+  const on=H.classList.contains('dl-pill-on');const key=on?sub.clientWidth+'|'+document.querySelectorAll('.dl-pill').length:'';if(on&&sub===lastSub&&key===lastKey)return;
+  wrap();space();if(!on&&ready())H.classList.add('dl-pill-on');if(H.classList.contains('dl-pill-on')){lastSub=sub;lastKey=sub.clientWidth+'|'+document.querySelectorAll('.dl-pill').length}};
 H.classList.add('dl-s-corner');
 tick();setInterval(tick,150);})();

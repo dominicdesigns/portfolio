@@ -144,7 +144,7 @@ export default function Lisk() {
         <Stack gap={24} className={`${s.tightTablet} ${s.liskProcess}`}>
           <Stack gap={64} className={s.liskProcessHead}>
             <Divider />
-            <Statement>**The process**</Statement>
+            <Statement>The process</Statement>
           </Stack>
           <Lead>
             {

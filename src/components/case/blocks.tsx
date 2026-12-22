@@ -1,8 +1,9 @@
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import Rich from "./Rich";
 import ExpandMedia from "./ExpandMedia";
 import InlineVideo from "./InlineVideo";
 import BackButton from "./BackButton";
+import HeroReveal from "./HeroReveal";
 import ProjectCard from "@/components/work/ProjectCard";
 import { WORK, NEXT_MEDIA } from "@/content/work";
 import { CASE_ICONS, type CaseIcon } from "./icons";
@@ -128,17 +129,27 @@ export function Hero({
   return (
     <header className={s.hero}>
       <BackButton />
-      <div className={s.heroMain}>
-        <div className={s.heroTop} style={topPad ? ({ "--tp": `${topPad[0]}px`, "--tp-m": `${topPad[1]}px` } as CSSProperties) : undefined}>
-          <p className={s.crumbs}>
+      <HeroReveal className={`${s.heroMain} ${s.heroStage}`}>
+        <div className={`${s.heroTop} ${s.heroIn}`} style={topPad ? ({ "--tp": `${topPad[0]}px`, "--tp-m": `${topPad[1]}px` } as CSSProperties) : undefined}>
+          <p className={`${s.crumbs} ${s.heroTags}`}>
             <span>{client}</span>
             <span className={s.dot} aria-hidden="true" />
             <span>{year}</span>
           </p>
-          <h1 className={s.title}>{title}</h1>
+          <h1 className={s.title} aria-label={title}>
+            {/* the live site brings the headline in word by word, each one un-blurring 50ms after the last */}
+            {title.split(" ").map((w, i, all) => (
+              <Fragment key={i}>
+                <span className={s.heroWord} style={{ animationDelay: `${i * 50}ms` }} aria-hidden="true">
+                  {w}
+                </span>
+                {i < all.length - 1 ? " " : null}
+              </Fragment>
+            ))}
+          </h1>
         </div>
-        {heroMedia}
-      </div>
+        <div className={s.heroMediaIn}>{heroMedia}</div>
+      </HeroReveal>
       <div className={`${s.heroInfo} ${compact ? s.heroInfoCompact : ""}`}>
         <p className={s.body}>
           <Rich>{intro}</Rich>
