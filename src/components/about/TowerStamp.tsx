@@ -125,10 +125,14 @@ const CSS = `
 .ts-frame::after{content:"";position:absolute;inset:1.6px;border:.5px solid ${RED};opacity:.7}
 .ts-grain{position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)'/%3E%3C/svg%3E")}
 .ts-postmark{position:absolute;pointer-events:none;overflow:visible}
-.ts-stamp{filter:drop-shadow(0 0 .5px rgba(60,40,20,.38)) drop-shadow(0 1px 1.5px rgba(0,0,0,.08)) drop-shadow(0 6px 12px rgba(0,0,0,.10))}
+/* light: a soft paper edge and a short, faint lift, so it sits on the white without a heavy shadow */
+.ts-stamp{filter:drop-shadow(0 0 .5px rgba(60,40,20,.3)) drop-shadow(0 1px 1px rgba(0,0,0,.06)) drop-shadow(0 4px 8px rgba(0,0,0,.06))}
+/* dark follows the site's theme switch (data-theme), and the system setting only when no theme is chosen */
+html[data-theme="dark"] .ts-stamp{filter:brightness(.92) drop-shadow(0 1px 1px rgba(0,0,0,.4)) drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+html[data-theme="dark"] .ts-postmark circle,html[data-theme="dark"] .ts-postmark path{stroke:rgba(150,150,158,.7)}
 @media (prefers-color-scheme:dark){
-  .ts-stamp{filter:brightness(.92) drop-shadow(0 1px 1px rgba(0,0,0,.4)) drop-shadow(0 8px 14px rgba(0,0,0,.45))}
-  .ts-postmark circle,.ts-postmark path{stroke:rgba(150,150,158,.7)}
+  html:not([data-theme]) .ts-stamp{filter:brightness(.92) drop-shadow(0 1px 1px rgba(0,0,0,.4)) drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+  html:not([data-theme]) .ts-postmark circle,html:not([data-theme]) .ts-postmark path{stroke:rgba(150,150,158,.7)}
 }
 .ts-bird{animation:ts-fly 7s ease-in-out infinite;transform-box:fill-box}
 @keyframes ts-fly{0%,100%{transform:translate(0,0)}50%{transform:translate(3px,-1.5px)}}
