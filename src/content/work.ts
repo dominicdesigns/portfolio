@@ -32,7 +32,7 @@ export const WORK: WorkCard[] = [
     name: "Lisk Mobile",
     subtitle: "Designing for a secure wallet",
     tags: ["Mobile App", "UX Research & Testing"],
-    media: { kind: "image", src: "/media/work/lisk.gif" },
+    media: { kind: "video", src: "/media/lisk-home.mp4", poster: "/media/lisk-home.jpg" },
   },
   {
     slug: "aiaibot",
