@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type React from "react";
 import { posterUrl } from "@/lib/img";
+import { afterTurn } from "@/lib/pageNav";
 
 /* Looping muted video that plays only while on screen, like Framer's Video component. */
 export default function InlineVideo({
@@ -25,15 +26,20 @@ export default function InlineVideo({
     const v = ref.current;
     if (!v || !near) return;
     v.muted = true;
+    let inView = false;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) v.play().catch(() => {});
+        inView = e.isIntersecting;
+        if (inView) afterTurn(() => inView && v.play().catch(() => {}));
         else v.pause();
       },
       { threshold: 0.15 },
     );
     io.observe(v);
-    return () => io.disconnect();
+    return () => {
+      inView = false;
+      io.disconnect();
+    };
   }, [near]);
 
   return (

@@ -4,6 +4,7 @@ import "./globals.css";
 import { themeInitScript } from "@/lib/theme";
 import FloatingDock from "@/components/dock/FloatingDock";
 import PageSwipe from "@/components/PageSwipe";
+import { CASE_HEROES } from "@/lib/caseHeroes";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://domenicoloia.com"),
@@ -22,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <div className="dl-glow" aria-hidden="true" />
-        <PageSwipe>{children}</PageSwipe>
+        <PageSwipe heroes={CASE_HEROES}>{children}</PageSwipe>
         <FloatingDock />
       </body>
     </html>

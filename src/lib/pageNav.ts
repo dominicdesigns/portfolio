@@ -56,8 +56,16 @@ export function swipeTo(dir: SwipeDir, go: () => void) {
   );
   t.finished.catch(() => {}).then(() => {
     if (turning?.t === t) turning = null;
-    if (!going) delete root.dataset.swipe;
+    if (going) return;
+    delete root.dataset.swipe;
+    window.dispatchEvent(new Event("turned"));
   });
+}
+
+/** Runs `fn` once no page is turning: videos and the 3D room wait for this, so nothing heavy starts mid-slide. */
+export function afterTurn(fn: () => void) {
+  if (document.documentElement.dataset.swipe) window.addEventListener("turned", fn, { once: true });
+  else fn();
 }
 
 /** The browser drops clicks while a page is turning. A click on the arriving page (a quick Back, say) finishes the

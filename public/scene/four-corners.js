@@ -842,7 +842,9 @@ function start(stage,opts){
     const a0=narrow?Math.max(u0,-3.95):u0,a1=narrow?Math.min(u1,3.9):u1;av.hit.scale.set(narrow?1.9:1,narrow?1.25:1,narrow?1.9:1);
     const fw=Math.max(40,W_-L-R),fh=Math.max(40,H_-Tp-B),ppm=Math.min(fw/(a1-a0),fh/(v1-v0)),fx=L+fw/2-W_/2,fy=Tp+fh/2-H_/2,uc=(a0+a1)/2,vc=(v0+v1)/2;
     cam.left=uc-fx/ppm-W_/2/ppm;cam.right=cam.left+W_/ppm;cam.top=vc+fy/ppm+H_/2/ppm;cam.bottom=cam.top-H_/ppm;cam.updateProjectionMatrix()}
-  let ready=false;const ro=new ResizeObserver(()=>{if(!ready)return size();if(wrap.clientWidth){size();render()}checkVis()});ro.observe(wrap);ro.observe(copyEl);size();
+  let ready=false,roW=0,roH=0,roC=0;const ro=new ResizeObserver(()=>{if(!ready)return size();const w=wrap.clientWidth,h=wrap.clientHeight,c=copyEl.offsetHeight;
+    /* shown again at the same size: the picture is still there, no need to draw it again */
+    if(w&&(w!==roW||h!==roH||c!==roC)){roW=w;roH=h;roC=c;size();render()}checkVis()});ro.observe(wrap);ro.observe(copyEl);size();
 
   const maxSp=1.35,st={held:false,vy:0,gy:0,sit:false,seat:null,typing:false,relax:false,act:null,dest:null,path:null,tr:null,walkT:0,budget:0,wvx:0,wvz:0,amp:0,sitK:0,jump:null,ph:0,sq:9,yaw:PI,yawT:PI,idle:0,next:7,tilt:0,
     dropY:0,dropUD:{},fit:'designer',look:'designer',swap:null,tray:'home',door:0,blink:2,blinkT:0,hold:0,up:0,L:1,pk:0,bend:0,bx:0,lg:[0,0],kn:[0,0],dq:0,bake:{ph:'knead',t:0,dur:4.5},chairZ:-1.5,chairGoal:-1.5,chairAttach:false};
@@ -1143,9 +1145,10 @@ function start(stage,opts){
     if(!intro.done)renderer.shadowMap.needsUpdate=true;update(dt,now/1000);render();
     /* keep the frame rate up: step the resolution down on slow devices */
     acc+=raw;if(++nfr===90){if(intro.done&&acc/nfr>.021){slow++;if(slow>=2&&pr>prMin){pr=Math.max(prMin,pr-.25);renderer.setPixelRatio(pr);lastW=0;size();render();slow=0}}else slow=0;acc=0;nfr=0}}
-  const run=()=>{if(!raf&&!dead&&vis&&!document.hidden){last=performance.now();raf=requestAnimationFrame(frame)}},stop=()=>{cancelAnimationFrame(raf);raf=0};
+  const run=()=>{if(!raf&&!dead&&vis&&!document.hidden&&!document.documentElement.dataset.swipe){last=performance.now();raf=requestAnimationFrame(frame)}},stop=()=>{cancelAnimationFrame(raf);raf=0};
   const checkVis=()=>{const r=stage.getBoundingClientRect(),v=r.bottom>0&&r.top<innerHeight&&r.width>0;if(v!==vis){vis=v;v?run():stop()}};
   const onRes=()=>{size();if(ready)render();checkVis()},onVis=()=>{document.hidden?stop():run()};
+  addEventListener('turned',run); /* the room stands still while a page turns (lib/pageNav) */
   addEventListener('resize',onRes);addEventListener('scroll',checkVis,{passive:true});document.addEventListener('visibilitychange',onVis);
   /* compile every material's shader before the reveal, a few at a time, so neither the page nor the
      reveal freezes on one long compile (the result is identical: three reuses the compiled programs) */
@@ -1169,7 +1172,7 @@ function start(stage,opts){
   return {setNight(v){NIGHT.on=!!v},
     /* the page is shown again: go straight to its day or night light, without the fade */
     settle(){if(!intro.done||Math.abs(NIGHT.k-(NIGHT.on?1:0))<.001&&NIGHT.time===(NIGHT.on?4:0))return;NIGHT.time=NIGHT.on?4:0;NIGHT.amb=NIGHT.on?1:0;NIGHT.k=-1;size();update(.001,performance.now()/1000);render();checkVis()},refresh(){subEl.textContent=FITS.none.sub;for(const q in btns){btns[q].setAttribute('aria-label',TX.labels[q]);btns[q].lastChild.textContent=TX.labels[q]}size();render()},
-    destroy(){dead=true;if(csHost)csHost.remove();removeEventListener('scroll',csDirty);removeEventListener('resize',csDirty);stop();ro.disconnect();removeEventListener('keydown',onKey);removeEventListener('resize',onRes);removeEventListener('scroll',checkVis);document.removeEventListener('visibilitychange',onVis);renderer.dispose();if(renderer.forceContextLoss)renderer.forceContextLoss()}};
+    destroy(){dead=true;if(csHost)csHost.remove();removeEventListener('scroll',csDirty);removeEventListener('resize',csDirty);stop();ro.disconnect();removeEventListener('keydown',onKey);removeEventListener('turned',run);removeEventListener('resize',onRes);removeEventListener('scroll',checkVis);document.removeEventListener('visibilitychange',onVis);renderer.dispose();if(renderer.forceContextLoss)renderer.forceContextLoss()}};
 }
 
 /* ---------- mount ---------- */

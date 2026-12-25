@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Media } from "@/content/cases";
 import styles from "./CaseMedia.module.css";
 import { optimized } from "@/lib/img";
+import { afterTurn } from "@/lib/pageNav";
 
 /* tile widths as laid out: 24px page margins on phones, 40px up to 1104px, then a 1024px column */
 const WIDE = "(max-width: 479.98px) calc(100vw - 48px), (max-width: 1103.98px) calc(100vw - 80px), 1024px";
@@ -72,19 +73,21 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
     const io = new IntersectionObserver(
       ([e]) => {
         inView = e.isIntersecting;
-        if (inView) tryPlay();
+        if (inView) afterTurn(tryPlay);
         else v.pause();
       },
       { threshold: 0.2 },
     );
     const onVis = () => (document.hidden ? v.pause() : tryPlay());
     io.observe(v);
-    v.addEventListener("canplay", tryPlay);
+    const onReady = () => afterTurn(tryPlay);
+    v.addEventListener("canplay", onReady);
     addEventListener("touchstart", tryPlay, { passive: true });
     document.addEventListener("visibilitychange", onVis);
     return () => {
       io.disconnect();
-      v.removeEventListener("canplay", tryPlay);
+      inView = false;
+      v.removeEventListener("canplay", onReady);
       removeEventListener("touchstart", tryPlay);
       document.removeEventListener("visibilitychange", onVis);
     };

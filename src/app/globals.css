@@ -336,7 +336,7 @@ html[data-swipe][data-theme="dark"] {
 }
 
 html[data-swipe]::view-transition {
-  background: var(--bg);
+  background: #000; /* the shade: the page underneath turns slightly see-through over it */
   pointer-events: none;
 }
 
@@ -376,13 +376,13 @@ html[data-swipe="back"]::view-transition-new(root) {
 
 @keyframes page-over {
   from {
-    transform: translateX(calc(100% + 48px));
+    transform: translateX(100%);
   }
 }
 
 @keyframes page-under {
   to {
     transform: translateX(-20%);
-    filter: brightness(var(--shade));
+    opacity: var(--shade);
   }
 }
