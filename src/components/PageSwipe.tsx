@@ -33,6 +33,12 @@ export default function PageSwipe({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("click", onClick, true);
   }, [pathname, router]);
 
+  // Fetch the case studies' pages (small text files) straight away, ahead of the videos, so a click on one
+  // never has to wait. The link's own fetch only starts once it is on screen, behind the videos.
+  useEffect(() => {
+    CASE_PATHS.forEach((p) => router.prefetch(p));
+  }, [router]);
+
   // before the new page's first paint
   useLayoutEffect(() => {
     if (shown.current === pathname) return;
