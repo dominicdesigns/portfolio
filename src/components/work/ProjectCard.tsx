@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { WorkCard, WorkMedia } from "@/content/work";
+import LoopVideo from "@/components/LoopVideo";
 import LetterCascadeTag from "./LetterCascadeTag";
 import styles from "./ProjectCard.module.css";
 import { optimized, largest, posterUrl } from "@/lib/img";
@@ -20,7 +21,7 @@ export default function ProjectCard({ c, media, priority }: { c: WorkCard; media
           <>
             {/* the first card's still frame is what people see first: fetch it before anything else */}
             {priority && poster && <link rel="preload" as="image" href={poster} fetchPriority="high" />}
-            <video src={m.src} poster={poster} autoPlay loop muted playsInline preload="auto" aria-hidden="true" />
+            <LoopVideo src={m.src} poster={poster} eager={priority} margin="300px 0px" />
           </>
         ) : (
           // through the image optimizer, except the animated GIF which passes through as is

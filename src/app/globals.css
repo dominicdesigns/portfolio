@@ -374,6 +374,72 @@ html[data-swipe="back"]::view-transition-new(root) {
   animation-timing-function: cubic-bezier(0.76, 0, 0.58, 0.9);
 }
 
+/* the arriving case study's content: each part slides in with the page and rises into place, one after the other.
+   They are layers of the page turn, not animations inside the page: Safari freezes those halfway, then jumps. */
+html[data-landing] [data-part="crumbs"] {
+  view-transition-name: case-crumbs;
+}
+
+html[data-landing] [data-part="title"] {
+  view-transition-name: case-title;
+}
+
+html[data-landing] [data-part="media"] {
+  view-transition-name: case-media;
+}
+
+html[data-landing] [data-part="info"] {
+  view-transition-name: case-info;
+}
+
+html[data-swipe="forward"]::view-transition-image-pair(case-crumbs),
+html[data-swipe="forward"]::view-transition-image-pair(case-title),
+html[data-swipe="forward"]::view-transition-image-pair(case-media),
+html[data-swipe="forward"]::view-transition-image-pair(case-info) {
+  animation: part-over var(--turn);
+}
+
+html[data-swipe="forward"]::view-transition-new(case-crumbs),
+html[data-swipe="forward"]::view-transition-new(case-title),
+html[data-swipe="forward"]::view-transition-new(case-media),
+html[data-swipe="forward"]::view-transition-new(case-info) {
+  mix-blend-mode: normal;
+  animation: part-rise 700ms cubic-bezier(0.22, 0.8, 0.3, 1) var(--wait) both;
+}
+
+html[data-swipe="forward"]::view-transition-new(case-crumbs) {
+  --rise: 24px;
+  --wait: 60ms;
+}
+
+html[data-swipe="forward"]::view-transition-new(case-title) {
+  --rise: 32px;
+  --wait: 100ms;
+}
+
+html[data-swipe="forward"]::view-transition-new(case-media) {
+  --rise: 48px;
+  --wait: 140ms;
+}
+
+html[data-swipe="forward"]::view-transition-new(case-info) {
+  --rise: 48px;
+  --wait: 180ms;
+}
+
+@keyframes part-over {
+  from {
+    transform: translateX(100vw);
+  }
+}
+
+@keyframes part-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+
 @keyframes page-over {
   from {
     transform: translateX(100%);

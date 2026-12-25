@@ -6,6 +6,7 @@ import type { Media } from "@/content/cases";
 import styles from "./CaseMedia.module.css";
 import { optimized } from "@/lib/img";
 import { afterTurn } from "@/lib/pageNav";
+import { afterStill, onFirstFrame } from "@/lib/video";
 
 /* tile widths as laid out: 24px page margins on phones, 40px up to 1104px, then a 1024px column */
 const WIDE = "(max-width: 479.98px) calc(100vw - 48px), (max-width: 1103.98px) calc(100vw - 80px), 1024px";
@@ -14,6 +15,7 @@ const HALF = "(max-width: 479.98px) calc(50vw - 28px), (max-width: 1103.98px) ca
 /* Plays only while on screen; iOS needs muted + inline as both properties and attributes. */
 function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const still = useRef<HTMLImageElement>(null);
   const [near, setNear] = useState(false);
   const [playing, setPlaying] = useState(false);
 
@@ -24,11 +26,12 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
     if (!v) return;
     let io: IntersectionObserver | null = null;
     let idle = 0;
+    let stop = () => {};
     const watch = () => {
       io = new IntersectionObserver(
         (es) => {
           if (es.some((e) => e.isIntersecting)) {
-            setNear(true);
+            stop = afterStill(still.current, () => setNear(true));
             io?.disconnect();
           }
         },
@@ -57,6 +60,7 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
       clearTimeout(cap);
       if (typeof cancelIdleCallback === "function") cancelIdleCallback(idle);
       clearTimeout(idle);
+      stop();
       io?.disconnect();
     };
   }, []);
@@ -80,6 +84,7 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
     );
     const onVis = () => (document.hidden ? v.pause() : tryPlay());
     io.observe(v);
+    const stop = onFirstFrame(v, () => setPlaying(true));
     const onReady = () => afterTurn(tryPlay);
     v.addEventListener("canplay", onReady);
     addEventListener("touchstart", tryPlay, { passive: true });
@@ -87,6 +92,7 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
     return () => {
       io.disconnect();
       inView = false;
+      stop();
       v.removeEventListener("canplay", onReady);
       removeEventListener("touchstart", tryPlay);
       document.removeEventListener("visibilitychange", onVis);
@@ -96,7 +102,7 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
   return (
     <div className={styles.media}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {m.poster && <img {...optimized(m.poster, sizes)} alt={alt} loading="lazy" decoding="async" className={styles.cover} />}
+      {m.poster && <img ref={still} {...optimized(m.poster, sizes)} alt={alt} loading="lazy" decoding="async" className={styles.cover} />}
       <video
         ref={ref}
         src={near ? m.src : undefined}
@@ -105,7 +111,6 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
         playsInline
         disablePictureInPicture
         preload="auto"
-        onPlaying={() => setPlaying(true)}
         className={styles.cover}
         style={{ opacity: !m.poster || playing ? 1 : 0 }}
         aria-hidden="true"
@@ -115,8 +120,19 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
 }
 
 export default function CaseMedia({ name, slug, media }: { name: string; slug: string; media: Media[] }) {
+  const grid = useRef<HTMLDivElement>(null);
+
+  /* fetch the still images of the screens as soon as the page has loaded, ahead of any video, instead of when they
+     are about to scroll into view: Safari starts those late */
+  useEffect(() => {
+    const fetchAll = () => grid.current?.querySelectorAll("img").forEach((i) => (i.loading = "eager"));
+    if (document.readyState === "complete") fetchAll();
+    else addEventListener("load", fetchAll, { once: true });
+    return () => removeEventListener("load", fetchAll);
+  }, []);
+
   return (
-    <div className={styles.grid}>
+    <div className={styles.grid} ref={grid}>
       {media.map((m, i) => {
         const video = /\.mp4$/i.test(m.src);
         const alt = `${name}: ${m.label}`;

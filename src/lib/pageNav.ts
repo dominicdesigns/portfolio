@@ -19,6 +19,27 @@ let going: Going | null = null;
 /** the direction of a swipe whose page has not arrived yet */
 export const pendingSwipe = () => going?.dir ?? null;
 
+/* The case studies' pages are fetched in the background when the site opens (components/PageSwipe), each in two parts.
+   Counts the parts that have arrived. */
+const parts: Record<string, number> = {};
+if (typeof PerformanceObserver !== "undefined" && typeof window !== "undefined") {
+  try {
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) {
+        const u = new URL(e.name);
+        if (u.searchParams.has("_rsc") && CASE_PATHS.includes(u.pathname)) parts[u.pathname] = (parts[u.pathname] ?? 0) + 1;
+      }
+    }).observe({ type: "resource", buffered: true });
+  } catch {}
+}
+
+/** Resolves once a case study has been fetched, so a click in the first moments of a visit doesn't freeze the page
+    while it waits: the page stays alive and turns when the next one is there. Waits 2.5s at most. */
+export async function pageFetched(path: string) {
+  const t0 = performance.now();
+  while ((parts[path] ?? 0) < 2 && performance.now() - t0 < 2500) await new Promise((r) => setTimeout(r, 40));
+}
+
 /** Swipes to another page; `go` starts the navigation. Both pages are on screen
     together, one lying on the other (globals.css, [data-swipe]), so there is never an empty moment between. */
 export function swipeTo(dir: SwipeDir, go: () => void) {
@@ -41,12 +62,17 @@ export function swipeTo(dir: SwipeDir, go: () => void) {
   setTimeout(mine.arrived, 1500);
   if (plain) return go();
   root.dataset.swipe = dir;
-  // times the case study's content with the slide (Case.module.css); stays set, as removing it would replay that
+  // the content comes in with the slide, not with its own entrance (Case.module.css); stays set, as removing it would play that
   root.dataset.turned = "";
   const t = doc.startViewTransition!(
     () =>
       new Promise<void>((resolve) => {
-        done = resolve;
+        done = () => {
+          done = () => {}; // once: the safety timer above calls this again
+          // the arriving case study's content moves as layers of its own (globals.css, [data-landing])
+          if (dir === "forward") root.dataset.landing = "";
+          resolve();
+        };
         go();
       }),
   );
@@ -58,6 +84,7 @@ export function swipeTo(dir: SwipeDir, go: () => void) {
     if (turning?.t === t) turning = null;
     if (going) return;
     delete root.dataset.swipe;
+    delete root.dataset.landing;
     window.dispatchEvent(new Event("turned"));
   });
 }
@@ -77,7 +104,7 @@ export function clickDuringTurn(e: MouseEvent) {
   const { t } = turning;
   turning = null;
   document.getAnimations().forEach((a) => {
-    if (/^page-(over|under)$/.test((a as CSSAnimation).animationName ?? "")) a.updatePlaybackRate(3);
+    if (/^(page|part)-/.test((a as CSSAnimation).animationName ?? "")) a.updatePlaybackRate(3);
   });
   t.finished.then(() => {
     document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>("a[href], button")?.click();

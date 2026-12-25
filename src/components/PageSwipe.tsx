@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { HeroImage } from "@/lib/caseHeroes";
-import { CASE_PATHS, afterTurn, cameFromHome, clickDuringTurn, pendingSwipe, swipeArrived, swipeTo } from "@/lib/pageNav";
+import { CASE_PATHS, afterTurn, cameFromHome, clickDuringTurn, pageFetched, pendingSwipe, swipeArrived, swipeTo } from "@/lib/pageNav";
 
 /** Case studies opened from within the site start at the back button, 24px from the top of the screen, with the
     header just above. Measured from the layout, so a running entrance animation doesn't shift it. */
@@ -22,6 +22,9 @@ export default function PageSwipe({ children, heroes }: { children: ReactNode; h
   /** where each page was scrolled to when a case study was opened from it */
   const spots = useRef<Record<string, number>>({});
 
+  /** the case study being fetched after a click, if it wasn't there yet */
+  const opening = useRef<string | null>(null);
+
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       // while a page is turning, clicks land on the document itself
@@ -37,8 +40,15 @@ export default function PageSwipe({ children, heroes }: { children: ReactNode; h
       e.stopImmediatePropagation();
       if (pendingSwipe()) return;
       if (open) {
-        spots.current[pathname] = window.scrollY;
-        swipeTo("forward", () => router.push(href, { scroll: false }));
+        if (opening.current) return void (opening.current = href);
+        opening.current = href;
+        pageFetched(href).then(() => {
+          const to = opening.current;
+          opening.current = null;
+          if (!to || shown.current !== pathname) return;
+          spots.current[pathname] = window.scrollY;
+          swipeTo("forward", () => router.push(to, { scroll: false }));
+        });
       } else swipeTo("back", () => window.history.back());
     };
     window.addEventListener("click", onClick, true);

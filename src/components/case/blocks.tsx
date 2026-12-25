@@ -128,7 +128,7 @@ export function Hero({
   const heroMedia = media.plain ? (
     <Picture src={media.src} srcSet={media.srcSet} ratio={media.ratio ?? 4 / 3} alt={media.caption} radius={media.radius} eager />
   ) : media.video ? (
-    <InlineVideo src={media.src} poster={media.poster} ratio={media.ratio} radius={8} label={media.caption} />
+    <InlineVideo src={media.src} poster={media.poster} ratio={media.ratio} radius={8} label={media.caption} eager />
   ) : (
     <div className={s.heroMedia}>
       <ExpandMedia kind="image" src={media.src} srcSet={media.srcSet} sizes="(max-width: 1104px) 100vw, 1024px" caption={media.caption} ratio={media.ratio} background="transparent" priority />
@@ -140,17 +140,17 @@ export function Hero({
       <BackButton />
       <div className={s.heroMain}>
         <div className={`${s.heroTop}`} style={topPad ? ({ "--tp": `${topPad[0]}px`, "--tp-m": `${topPad[1]}px` } as CSSProperties) : undefined}>
-          <p className={s.crumbs}>
+          <p className={s.crumbs} data-part="crumbs">
             <span>{client}</span>
             <span className={s.dot} aria-hidden="true" />
             <span>{year}</span>
           </p>
-          <h1 className={s.title}>{title}</h1>
+          <h1 className={s.title} data-part="title">{title}</h1>
         </div>
         {/* on the live site the media has its own fade inside the block's, except on Contovista */}
-        <div className={mediaFade ? s.heroMediaIn : undefined}>{heroMedia}</div>
+        <div className={mediaFade ? s.heroMediaIn : undefined} data-part="media">{heroMedia}</div>
       </div>
-      <div className={`${s.heroInfo} ${compact ? s.heroInfoCompact : ""}`}>
+      <div className={`${s.heroInfo} ${compact ? s.heroInfoCompact : ""}`} data-part="info">
         <p className={s.body}>
           <Rich>{intro}</Rich>
         </p>

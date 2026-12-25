@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type React from "react";
+import LoopVideo from "@/components/LoopVideo";
 import { posterUrl } from "@/lib/img";
-import { afterTurn } from "@/lib/pageNav";
 
 /* Looping muted video that plays only while on screen, like Framer's Video component. */
 export default function InlineVideo({
@@ -12,48 +12,19 @@ export default function InlineVideo({
   ratio = 4 / 3,
   radius = 12,
   label,
+  eager,
 }: {
   src: string;
   poster?: string;
   ratio?: number;
   radius?: number;
   label?: string;
+  eager?: boolean;
 }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const near = useNear(ref);
-
-  useEffect(() => {
-    const v = ref.current;
-    if (!v || !near) return;
-    v.muted = true;
-    let inView = false;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        inView = e.isIntersecting;
-        if (inView) afterTurn(() => inView && v.play().catch(() => {}));
-        else v.pause();
-      },
-      { threshold: 0.15 },
-    );
-    io.observe(v);
-    return () => {
-      inView = false;
-      io.disconnect();
-    };
-  }, [near]);
-
   return (
-    <video
-      ref={ref}
-      src={near ? src : undefined}
-      poster={posterUrl(poster, 1024)}
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      aria-label={label}
-      style={{ display: "block", width: "100%", aspectRatio: String(ratio), objectFit: "cover", borderRadius: radius, background: "var(--track)" }}
-    />
+    <div style={{ position: "relative", width: "100%", aspectRatio: String(ratio), overflow: "hidden", borderRadius: radius, background: "var(--track)" }}>
+      <LoopVideo src={src} poster={posterUrl(poster, 1024)} label={label} eager={eager} />
+    </div>
   );
 }
 

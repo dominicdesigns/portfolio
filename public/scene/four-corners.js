@@ -24,6 +24,8 @@ let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 
 /* ---------- textures ---------- */
 function tex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
+/* the same, drawn over several short turns (see kick): `draw` is a generator that pauses now and then */
+function*texG(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;yield*draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t}
 function rr(g,x,y,w,h,r,stroke){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);stroke?g.stroke():g.fill()}
 const icons=['#3b82f6','#f97316','#22c55e','#ef4444','#eab308','#a855f7','#f5f5f5','#06b6d4','#ec4899','#84cc16','#f59e0b','#60a5fa'];
 const woodTex=(planks)=>tex(512,512,(g,w,h)=>{g.fillStyle='#dec49f';g.fillRect(0,0,w,h);
@@ -72,13 +74,13 @@ const jerseyTex=()=>tex(256,256,(g,w,h)=>{const cs=['#f3a79d','#a5d6ef','#cbb8ec
 const keysTex=()=>tex(256,80,(g,w,h)=>{g.fillStyle='#e9e9ea';g.fillRect(0,0,w,h);g.fillStyle='#fbfbfb';for(let r=0;r<4;r++)for(let c=0;c<14;c++)rr(g,5+c*17.6,5+r*18,14.5,14.5,3)});
 const decalTex=(col,font,txt)=>tex(512,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle=col||BIKE.decal;g.font=(font||'800 50px')+' Inter,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt||'COLNAGO',w/2,h/2+3)});
 const enc=c=>{c/=255;return Math.round(255*(c<=.0031308?c*12.92:1.055*Math.pow(c,1/2.4)-.055))},css=h=>`rgb(${enc(h>>16&255)},${enc(h>>8&255)},${enc(h&255)})`;
-const faceTex=()=>tex(1024,512,(g,w,h)=>{const sk=css(C.skin),cx=256,bd='#2a1e18';g.fillStyle=sk;g.fillRect(0,0,w,h);
+const faceTex=()=>texG(1024,512,function*(g,w,h){const sk=css(C.skin),cx=256,bd='#2a1e18';g.fillStyle=sk;g.fillRect(0,0,w,h);
   for(const s of[-1,1]){const q=g.createRadialGradient(cx+s*96,258,4,cx+s*96,258,50);q.addColorStop(0,'rgba(196,104,90,.2)');q.addColorStop(1,'rgba(196,104,90,0)');g.fillStyle=q;g.fillRect(cx+s*96-56,200,112,112)}
   /* upper edge of the beard, from just in front of the ear down the cheek to the moustache (x = distance from the centre line) */
   const E=[[246,256],[220,266],[192,278],[164,288],[136,296],[108,302],[84,305],[66,306],[52,300],[34,294],[16,291],[0,292]];
   const yAt=x=>{x=Math.abs(x);if(x>=E[0][0])return E[0][1];for(let i=1;i<E.length;i++)if(x>=E[i][0]){const a=E[i],b=E[i-1],k=(x-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*k}return E[E.length-1][1]};
   g.save();g.beginPath();g.moveTo(cx-212,512);for(let x=-212;x<=212;x+=3)g.lineTo(cx+x,yAt(x));g.lineTo(cx+212,512);g.closePath();g.clip();
-  g.fillStyle='rgba(44,31,23,.46)';g.fillRect(0,0,w,h);for(let i=0;i<14000;i++){g.fillStyle=i%2?'rgba(90,66,50,.3)':'rgba(20,14,10,.36)';g.fillRect(cx-246+rnd()*492,236+rnd()*276,2,2)}
+  g.fillStyle='rgba(44,31,23,.46)';g.fillRect(0,0,w,h);for(let i=0;i<14000;i++){if(i%700===699)yield;g.fillStyle=i%2?'rgba(90,66,50,.3)':'rgba(20,14,10,.36)';g.fillRect(cx-246+rnd()*492,236+rnd()*276,2,2)}
   {const q=g.createRadialGradient(cx,440,10,cx,440,190);q.addColorStop(0,'rgba(30,21,16,.62)');q.addColorStop(.6,'rgba(30,21,16,.35)');q.addColorStop(1,'rgba(30,21,16,0)');g.fillStyle=q;g.fillRect(0,0,w,h)}
   g.restore();
   /* moustache: a full band under the nose that stops at the mouth corners */
@@ -89,9 +91,9 @@ const faceTex=()=>tex(1024,512,(g,w,h)=>{const sk=css(C.skin),cx=256,bd='#2a1e18
   /* clear skin at the mouth corners, between moustache and chin, as in the photo */
   {const sr=C.skin>>16&255,sg=C.skin>>8&255,sb=C.skin&255;for(const s of[-1,1]){g.save();g.translate(cx+s*45,324);g.scale(.65,1);const q=g.createRadialGradient(0,0,1,0,0,18);q.addColorStop(0,`rgba(${sr},${sg},${sb},.75)`);q.addColorStop(.5,`rgba(${sr},${sg},${sb},.45)`);q.addColorStop(1,`rgba(${sr},${sg},${sb},0)`);g.fillStyle=q;g.fillRect(-20,-20,40,40);g.restore()}}
   /* the beard thins out towards the ears instead of stopping on a hard line */
-  for(let i=0;i<9000;i++){const s=rnd()<.5?-1:1,d=rnd(),x=s*(212+d*44),y=yAt(x)+rnd()*(512-yAt(x));g.fillStyle=`rgba(44,31,23,${(.62*(1-d)).toFixed(3)})`;g.fillRect(cx+x,y,2,2)}
+  for(let i=0;i<9000;i++){if(i%500===0)yield;const s=rnd()<.5?-1:1,d=rnd(),x=s*(212+d*44),y=yAt(x)+rnd()*(512-yAt(x));g.fillStyle=`rgba(44,31,23,${(.62*(1-d)).toFixed(3)})`;g.fillRect(cx+x,y,2,2)}
   /* stubble fringe so the edge reads as a short beard, not a mask */
-  for(let i=0;i<3200;i++){const x=-244+rnd()*488,y0=yAt(x),d=rnd()*18,y=y0-d;g.fillStyle=`rgba(46,32,24,${(.5*(1-d/18)).toFixed(3)})`;g.fillRect(cx+x,y,2,2)}
+  for(let i=0;i<3200;i++){if(i%500===0)yield;const x=-244+rnd()*488,y0=yAt(x),d=rnd()*18,y=y0-d;g.fillStyle=`rgba(46,32,24,${(.5*(1-d/18)).toFixed(3)})`;g.fillRect(cx+x,y,2,2)}
   /* smile: open mouth, upper teeth, lower lip */
   g.fillStyle='#4e1e1b';g.beginPath();g.moveTo(cx-37,310);g.quadraticCurveTo(cx,306,cx+37,310);g.quadraticCurveTo(cx+24,336,cx,337);g.quadraticCurveTo(cx-24,336,cx-37,310);g.fill();
   g.fillStyle='#f7f3ec';g.beginPath();g.moveTo(cx-32,311);g.quadraticCurveTo(cx,307,cx+32,311);g.quadraticCurveTo(cx+25,322,cx,323);g.quadraticCurveTo(cx-25,322,cx-32,311);g.fill();
@@ -321,7 +323,7 @@ const sageTex=()=>tex(608,960,(g,w,h)=>{g.fillStyle='#ebe6da';g.fillRect(0,0,w,h
 const juteTex=()=>tex(960,640,(g,w,h)=>{const m=46;g.fillStyle='#e8e1d3';g.fillRect(0,0,w,h);g.fillStyle='#c4a271';g.fillRect(m,m,w-2*m,h-2*m);
   for(let y=m;y<h-m;y+=10)for(let x=m;x<w-m;x+=20){const o=((y-m)/10%2)*10;g.fillStyle=`rgba(${(y/10)%2?150:226},${(y/10)%2?116:196},${(y/10)%2?72:150},${.28+rnd()*.18})`;rr(g,x+o,y+1,16,8,4)}
   for(let i=0;i<5000;i++){g.fillStyle=`rgba(232,226,214,${.08+rnd()*.12})`;g.fillRect(rnd()*m,rnd()*h,2,1);g.fillRect(w-rnd()*m,rnd()*h,2,1);g.fillRect(rnd()*w,rnd()*m,1,2);g.fillRect(rnd()*w,h-rnd()*m,1,2)}});
-const oatRectTex=()=>tex(640,960,(g,w,h)=>{g.fillStyle='#ece5d8';g.fillRect(0,0,w,h);for(let i=0;i<30000;i++){const l=rnd();g.fillStyle=`rgba(${l>.5?255:150},${l>.5?252:136},${l>.5?246:116},${.05+rnd()*.08})`;g.beginPath();g.arc(rnd()*w,rnd()*h,1.2+rnd()*1.6,0,7);g.fill()}
+const oatRectTex=()=>texG(640,960,function*(g,w,h){g.fillStyle='#ece5d8';g.fillRect(0,0,w,h);for(let i=0;i<30000;i++){if(i%700===699)yield;const l=rnd();g.fillStyle=`rgba(${l>.5?255:150},${l>.5?252:136},${l>.5?246:116},${.05+rnd()*.08})`;g.beginPath();g.arc(rnd()*w,rnd()*h,1.2+rnd()*1.6,0,7);g.fill()}
   g.strokeStyle='rgba(170,152,126,.26)';g.lineWidth=5;rr(g,40,40,w-80,h-80,60,true)});
 const shagTex=()=>tex(640,960,(g,w,h)=>{g.fillStyle='#e9e1d2';g.fillRect(0,0,w,h);for(let i=0;i<16000;i++){const x=rnd()*w,y=rnd()*h,a=rnd()*7,l=5+rnd()*9,s=rnd();g.strokeStyle=s>.55?`rgba(255,253,248,${.35+rnd()*.3})`:`rgba(160,142,116,${.12+rnd()*.14})`;g.lineWidth=2+rnd()*2;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}});
 function RugSoft(p,x,z,w,d,map,th,cr,edge){const ms=new T.MeshStandardMaterial({map,roughness:1}),me=new T.MeshStandardMaterial({color:edge,roughness:1});const m=add(p,rgeo(w,d,th,cr),[ms,me],x,th/2+.001,z);m.geometry.rotateX(PI/2);m.castShadow=false;m.userData.say='';const uv=m.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/w+.5,uv.getY(i)/d+.5);return m}
@@ -337,7 +339,7 @@ const ivoryBump=()=>tex(1024,896,(g,w,h)=>waveDraw(g,w,h,'#ffffff','#202020','#f
 function RugBig(p,x,z,w,d,map,bump,edge){const ms=new T.MeshStandardMaterial({map,roughness:.95});if(bump){ms.bumpMap=bump;ms.bumpScale=.012}const m=add(p,rgeo(w,d,.022,.03),[ms,new T.MeshStandardMaterial({color:edge,roughness:1})],x,.012,z);m.geometry.rotateX(PI/2);m.castShadow=false;m.userData.say='';const uv=m.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/w+.5,uv.getY(i)/d+.5);return m}
 function RugRect(p,x,z,w,d,map){const m=add(p,rgeo(w,d,.014,.02),new T.MeshStandardMaterial({map,roughness:1}),x,.008,z);m.geometry.rotateX(PI/2);m.castShadow=false;m.userData.say='';const uv=m.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/w+.5,uv.getY(i)/d+.5);return m}
 function RugRound(p,x,z,r){const m=add(p,new T.CylinderGeometry(r,r,.016,72),[new T.MeshStandardMaterial({color:0xd9d0c0,roughness:1}),new T.MeshStandardMaterial({map:oatTex(),roughness:1}),new T.MeshStandardMaterial({color:0xd9d0c0})],x,.008,z);m.castShadow=false;m.userData.say='';return m}
-function RugStyle(p,kind){if(kind==='none')return null;if(kind==='round')return RugRound(p,1.42,.8,1.05);if(kind==='sage')return RugRect(p,1.5,.8,1.7,2.4,sageTex());/* rectangles slide under the sofa (front edge at x 2.37) by about 0.4 and stop short of the side table */if(kind==='oatrect')return RugSoft(p,1.92,.8,1.7,1.9,oatRectTex(),.018,.09,0xd9d0c0);if(kind==='shag')return RugSoft(p,1.98,.8,1.55,1.8,shagTex(),.034,.2,0xd6ccba);if(kind==='taupe')return RugBig(p,1.45,.8,2.6,2.2,taupeTex(),null,0xa89c8a);if(kind==='carved')return RugBig(p,1.45,.8,2.6,2.2,ivoryTex(),ivoryBump(),0xdcd5c8);if(kind==='jute')return RugRect(p,.35,.55,2.6,1.7,juteTex());return Rug(p,.3,.55,3,1.9)}
+function*RugStyle(p,kind){if(kind==='none')return null;if(kind==='round')return RugRound(p,1.42,.8,1.05);if(kind==='sage')return RugRect(p,1.5,.8,1.7,2.4,sageTex());/* rectangles slide under the sofa (front edge at x 2.37) by about 0.4 and stop short of the side table */if(kind==='oatrect')return RugSoft(p,1.92,.8,1.7,1.9,yield*oatRectTex(),.018,.09,0xd9d0c0);if(kind==='shag')return RugSoft(p,1.98,.8,1.55,1.8,shagTex(),.034,.2,0xd6ccba);if(kind==='taupe')return RugBig(p,1.45,.8,2.6,2.2,taupeTex(),null,0xa89c8a);if(kind==='carved')return RugBig(p,1.45,.8,2.6,2.2,ivoryTex(),ivoryBump(),0xdcd5c8);if(kind==='jute')return RugRect(p,.35,.55,2.6,1.7,juteTex());return Rug(p,.3,.55,3,1.9)}
 /* soft knitted pouf in the sofa's sage cushion colour */
 function knitTex(){return tex(256,128,(g,w,h)=>{g.fillStyle='#93a78d';g.fillRect(0,0,w,h);for(let c=0;c<32;c++)for(let r=0;r<16;r++){const x=c*8,y=r*8;g.fillStyle=`rgba(255,255,255,${.1+rnd()*.06})`;g.beginPath();g.ellipse(x+2,y+4,2,3.6,.5,0,7);g.fill();g.fillStyle=`rgba(40,60,40,${.1+rnd()*.06})`;g.beginPath();g.ellipse(x+6,y+4,2,3.6,-.5,0,7);g.fill()}},[6,2])}
 function Pouf(p,x,z){const g=grp(p,x,.018,z);blob(g,.7,.7);const R=.25,H=.36,rt=.09,m=new T.MeshStandardMaterial({map:knitTex(),roughness:1,side:T.DoubleSide}),pts=[new T.Vector2(.001,0),new T.Vector2(R-.03,0)];
@@ -404,7 +406,7 @@ function Cart(p,x,z,ry){const g=grp(p,x,0,z,ry),ud={outfit:'baker',say:'Still wa
   const tq=grp(g,.0,.215,0);cyl(tq,.085,.08,.07,M(C.white),-.15,.035,0,24,ud);ball(tq,.1,M(C.white),-.15,.1,0,ud).scale.set(1,.65,1);cyl(g,.06,.05,.1,M(C.terra,{roughness:.6}),.18,.262,.03,20);return g}
 
 /* ---------- avatar ---------- */
-function Avatar(){
+function*Avatar(){
   const g=new T.Group(),body=new T.Group();g.add(body);g.userData.av=true;
   const skin=M(C.skin,{roughness:.72}),shirt=new T.MeshStandardMaterial({color:0xb3cfe4,roughness:.95}),jersey=new T.MeshStandardMaterial({map:jerseyTex(),roughness:.8}),
     pants=M(0x1c2130,{roughness:.95}),hair=M(C.hair,{roughness:1}),hair2=M(0x2e1e14,{roughness:1}),white=M(C.white),beard=M(0x49362a,{roughness:1}),dark=M(0x16110e);
@@ -414,6 +416,7 @@ function Avatar(){
     const stripes=[];for(const sd of[-1,1])for(let i=0;i<3;i++){const st=rbox(shoe,.006,.034,.012,.002,M(0x2e5fb5),sd*.0505,.014,-.015+i*.026);st.rotation.x=.4;stripes.push(st)}
     return {p,k,tro,tro2,kneeP,kneeS,sho,calf,sock,shoe,sole,bsole,stripes}});
   function setShin(L){const P=L-Math.min(.45,Math.max(0,L-1)*.45);legs.forEach(l=>{l.tro2.scale.y=P;l.tro2.position.y=-.1*P;l.calf.scale.y=L;l.calf.position.y=-.05-(L-1)*.1;l.sock.position.y=-.17-(L-1)*.2;l.shoe.position.y=-.225-(L-1)*.2})}
+  yield;
   const torsoG=new T.LatheGeometry([[.001,.44],[.165,.44],[.178,.52],[.172,.68],[.155,.8],[.115,.875],[.07,.905],[.001,.91]].map(q=>new T.Vector2(q[0],q[1])),28);
   const torso=add(body,torsoG,shirt,0,0,0);cyl(body,.06,.066,.09,skin,0,.94,0,18);
   const collar=new T.Group();body.add(collar);for(const s of[-1,1]){const c=rbox(collar,.085,.05,.014,.012,shirt,s*.052,.905,.075);c.rotation.set(-.5,s*.5,s*-.5)}
@@ -425,8 +428,9 @@ function Avatar(){
     if(s>0){cyl(p,.045,.045,.022,M(0x1b1b1d),0,-.335,0,18);cyl(p,.02,.02,.008,silver(),.046,-.335,0,16).rotation.z=PI/2}
     return {p,sl,roll,fore,lsl}});
   const pin=cyl(arms[1].p,.02,.02,.26,M(C.oak),0,-.41,.03,16);pin.rotation.x=PI/2;
+  yield;
   /* head */
-  const head=new T.Group();head.position.y=1.12;body.add(head);const sk=add(head,new T.SphereGeometry(.2,40,28),new T.MeshStandardMaterial({map:faceTex(),roughness:.72}),0,0,0);sk.scale.set(.96,1.08,.98);const eyes=[];
+  const head=new T.Group();head.position.y=1.12;body.add(head);const sk=add(head,new T.SphereGeometry(.2,40,28),new T.MeshStandardMaterial({map:yield*faceTex(),roughness:.72}),0,0,0);sk.scale.set(.96,1.08,.98);const eyes=[];
   for(const s of[-1,1]){ball(head,.036,skin,s*.198,-.01,0).scale.set(.6,1,1);eyes.push(ball(head,.023,M(0x24170f,{roughness:.4}),s*.071,.03,.183));const hl=ball(head,.006,M(0xffffff,{roughness:.2}),s*.073+.006,.035,.2);hl.castShadow=false;
     const eb=rbox(head,.08,.024,.022,.01,M(0x1d140f,{roughness:1}),s*.074,.079,.182);eb.rotation.set(0,s*.35,s*-.14)}
   ball(head,.027,skin,0,-.012,.2).scale.set(1,1.25,1);
@@ -434,20 +438,23 @@ function Avatar(){
   const hairTop=new T.Group(),hairLow=new T.Group();head.add(hairTop,hairLow);seed=5;
   const hs=(grp_,r,ts,tl,ps,pl)=>{const m=add(grp_,new T.SphereGeometry(r,40,22,ps,pl,ts,tl),hair,0,0,0);m.scale.set(1,1.05,.98);return m};
   hs(hairTop,.214,0,.96,0,PI*2);hs(hairLow,.211,.9,.66,PI/2+1.02,PI*2-2.04);
+  yield;
   /* short hair down the back to the nape and in front of the ears into the beard, as a real cut: visible with or without a hat */
   const beardHair=M(0x2c1f17,{roughness:1}),shell=(r,ps,pl,ts,tl)=>{const m=add(hairLow,new T.SphereGeometry(r,40,20,ps,pl,ts,tl),hair,0,0,0);m.scale.set(.97,1.06,1);return m};
   shell(.206,PI-.02,PI+.04,1.2,1.06);for(const ps of[.04,PI-.16]){const sb=shell(.2035,ps,.12,1.12,.44);sb.material=beardHair}
   /* a few soft curls along the back so the cut reads as curly hair, not a shell */
   for(let i=0;i<60;i++){const th=1.3+rnd()*.55,ph=PI+.1+rnd()*(PI-.2),r=.204;add(hairLow,new T.SphereGeometry(.012+rnd()*.008,8,6),i%3?hair:hair2,-r*Math.cos(ph)*Math.sin(th)*.97,r*Math.cos(th)*1.06,r*Math.sin(ph)*Math.sin(th))}
   /* curls over a solid base, so the hair never shows gaps */
-  for(let i=0;i<200;i++){const th=Math.acos(1-rnd()*.6),ph=rnd()*PI*2,front=Math.sin(ph)>.3;if(front&&th>.8)continue;const r=.21+(th<.6?.045:th<.9?.018:0);add(hairTop,new T.SphereGeometry((.036+rnd()*.03)*(th>.75?.72:1),10,8),i%3?hair:hair2,-r*Math.cos(ph)*Math.sin(th),r*Math.cos(th)*1.05+.004,r*Math.sin(ph)*Math.sin(th)*.98)}
+  for(let i=0;i<200;i++){if(i%40===0)yield;const th=Math.acos(1-rnd()*.6),ph=rnd()*PI*2,front=Math.sin(ph)>.3;if(front&&th>.8)continue;const r=.21+(th<.6?.045:th<.9?.018:0);add(hairTop,new T.SphereGeometry((.036+rnd()*.03)*(th>.75?.72:1),10,8),i%3?hair:hair2,-r*Math.cos(ph)*Math.sin(th),r*Math.cos(th)*1.05+.004,r*Math.sin(ph)*Math.sin(th)*.98)}
   /* full-size curls down the sides and back when no hat is on */
-  for(let i=0;i<110;i++){const th=1.0+rnd()*.36,ph=PI*1.5+(rnd()-.5)*(PI*2-2.25),r=.205;if(Math.abs(Math.cos(ph))>.78&&th>1.12)continue;add(hairTop,new T.SphereGeometry(.02+rnd()*.012,10,8),i%3?hair:hair2,-r*Math.cos(ph)*Math.sin(th),r*Math.cos(th)*1.05,r*Math.sin(ph)*Math.sin(th)*.98)}
+  for(let i=0;i<110;i++){if(i%40===0)yield;const th=1.0+rnd()*.36,ph=PI*1.5+(rnd()-.5)*(PI*2-2.25),r=.205;if(Math.abs(Math.cos(ph))>.78&&th>1.12)continue;add(hairTop,new T.SphereGeometry(.02+rnd()*.012,10,8),i%3?hair:hair2,-r*Math.cos(ph)*Math.sin(th),r*Math.cos(th)*1.05,r*Math.sin(ph)*Math.sin(th)*.98)}
   /* small curls below any hat rim: sides and back */
-  for(let i=0;i<90;i++){const th=1.22+rnd()*.26,ph=PI*1.5+(rnd()-.5)*(PI*2-2.3),r=.207;add(hairLow,new T.SphereGeometry(.022+rnd()*.01,10,8),i%3?hair:hair2,-r*Math.cos(ph)*Math.sin(th),r*Math.cos(th)*1.05,r*Math.sin(ph)*Math.sin(th)*.98)}
+  for(let i=0;i<90;i++){if(i%40===0)yield;const th=1.22+rnd()*.26,ph=PI*1.5+(rnd()-.5)*(PI*2-2.3),r=.207;add(hairLow,new T.SphereGeometry(.022+rnd()*.01,10,8),i%3?hair:hair2,-r*Math.cos(ph)*Math.sin(th),r*Math.cos(th)*1.05,r*Math.sin(ph)*Math.sin(th)*.98)}
+  yield;
   /* outfits */
   const helmet=Helmet(head,0,.125,-.018,true),shades=Shades(head,.032);
   const toque=new T.Group();head.add(toque);cyl(toque,.203,.196,.13,M(C.white),0,.165,0,40);ball(toque,.235,M(C.white),0,.315,0).scale.set(1.08,.6,1.08);for(let i=0;i<7;i++){const a=i*PI*2/7;ball(toque,.1,M(C.white),Math.sin(a)*.17,.3,Math.cos(a)*.17)}
+  yield;
   const cap=Cap(head,0,.086,-.004);cap.rotation.x=-.1;
   const apron=new T.Group();body.add(apron);const apm=new T.MeshStandardMaterial({color:0xcbb394,roughness:1,side:T.DoubleSide});add(apron,new T.CylinderGeometry(.186,.193,.27,28,1,true,-1.05,2.1),apm,0,.595,0);const flap=new T.Group();flap.position.set(0,.46,0);apron.add(flap);add(flap,new T.CylinderGeometry(.193,.202,.2,28,1,true,-1.05,2.1),apm,0,-.1,0);rbox(apron,.2,.17,.012,.02,apm,0,.78,.158).rotation.x=-.16;
   for(const s of[-1,1])rod(apron,[s*.09,.86,.14],[s*.07,.93,-.02],.006,apm);
@@ -513,13 +520,14 @@ function Nav(n){const cs=.14,x0=n.b[0],z0=n.b[2],nx=Math.ceil((n.b[1]-x0)/cs)+1,
 
 /* ---------- the room ---------- */
 const BB=[[-3.82,3.7],[-.14,2.5],[-2.62,2.5]];
-function build(root,rug,cool){const wm=M(C.wall,{roughness:1}),r=.035;
+/* a generator: it pauses between pieces of furniture, so the page can keep scrolling and animating (see kick) */
+function*build(root,rug,cool){const wm=M(C.wall,{roughness:1}),r=.035;
   W.rbox(root,7.52,.14,5.12,r,W.planks(),-.06,-.07,-.06,{},'y');
   W.rbox(root,7.52,2.5,.12,r,wm,-.06,1.25,-2.56,{block:true});W.rbox(root,.12,2.5,5,r,wm,-3.76,1.25,0,{block:true},'x');
   W.rbox(root,7.4,.09,.02,.006,M(C.white),0,.045,-2.492);W.rbox(root,.02,.09,5,.006,M(C.white),-3.692,.045,0,null,'x');
-  const k=W.Kitchen(root,-2.5,-2.18);const dk=W.Desk(root,-.1,-2.08);W.Posters(root,-.1,1.8,-2.495);const chair=W.Chair(root,.05,-1.5,PI);W.PhotoWall(root,2.5,-2.38);
-  const win=W.Window(root,-3.695,1.55,.35,PI/2,1.3,1.1);W.Bike(root,-3.0,.35,PI/2,0).userData.stand();W.Rack(root,-3.3,1.8,PI/2);
-  W.Sofa(root,2.8,.8,-PI/2,cool);W.SideTable(root,2.84,1.97);const fl=W.FloorLamp(root,3.2,-.3);W.Plant(root,1.35,-2.1,.95);W.RugStyle(root,rug);
+  yield;const k=W.Kitchen(root,-2.5,-2.18);yield;const dk=W.Desk(root,-.1,-2.08);yield;W.Posters(root,-.1,1.8,-2.495);yield;const chair=W.Chair(root,.05,-1.5,PI);yield;W.PhotoWall(root,2.5,-2.38);
+  yield;const win=W.Window(root,-3.695,1.55,.35,PI/2,1.3,1.1);yield;W.Bike(root,-3.0,.35,PI/2,0).userData.stand();yield;W.Rack(root,-3.3,1.8,PI/2);
+  yield;W.Sofa(root,2.8,.8,-PI/2,cool);yield;W.SideTable(root,2.84,1.97);const fl=W.FloorLamp(root,3.2,-.3);yield;W.Plant(root,1.35,-2.1,.95);yield;yield*W.RugStyle(root,rug);
   const A=[-2.5,-1.62],TT=[-2.95,-1.62],O=[-2.97,-1.08];
   /* seats: where I sit, the spot beside the seat I step to first, and where I come from */
   const desk={kind:'desk',x:.05,y:.48,z:-1.5,yaw:PI,ax:.8,az:-1.3,sides:[{x:.82,z:-1.3},{x:-.72,z:-1.3}]};
@@ -733,18 +741,19 @@ const PIN={designer:[-.08,1.62,-2.0],baker:[-2.5,1.5,-1.95],rider:[-3.0,1.38,.35
 const LOADER='<svg viewBox="0 -14 132 92" aria-hidden="true"><path d="M66 74 L128 44 L66 14 L4 44 Z M4 44 V20 L66 -10 L128 20 V44 M66 14 V-10"/></svg><span></span>';
 
 /* ---------- the live scene ---------- */
-function start(stage,opts){
+function*start(stage,opts){
   const wrap=stage.querySelector('.scene'),canvas=wrap.querySelector('canvas'),bubble=wrap.querySelector('.bubble'),subEl=stage.querySelector('.sub'),copyEl=stage.querySelector('.copy'),loadEl=stage.querySelector('.fc-load');
   const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});let pr=Math.min(devicePixelRatio||1,2);const prMin=Math.min(pr,1.25);renderer.setPixelRatio(pr);
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});opts.drop=()=>{renderer.dispose();if(renderer.forceContextLoss)renderer.forceContextLoss()};yield;let pr=Math.min(devicePixelRatio||1,2);const prMin=Math.min(pr,1.25);renderer.setPixelRatio(pr);
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.outputEncoding=T.sRGBEncoding;
-  const scene=new T.Scene(),root=new T.Group();scene.add(root);const cfg=build(root,opts.rug,opts.pillows==='cool'),nav=Nav(cfg.nav),BK=cfg.bake;
+  const scene=new T.Scene(),root=new T.Group();scene.add(root);const cfg=yield*build(root,opts.rug,opts.pillows==='cool');yield;const nav=Nav(cfg.nav),BK=cfg.bake;
   const hemi=new T.HemisphereLight(0xffffff,0xd8cfc4,.7),sun=new T.DirectionalLight(0xfff2df,.5),fill=new T.DirectionalLight(0xe6ecff,.14);
   sun.position.set(-3.5,6,4.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-5.5,right:5.5,top:5.5,bottom:-5.5,near:.5,far:24});sun.shadow.bias=-.0003;sun.shadow.normalBias=.035;
   fill.position.set(5,3,-1);scene.add(hemi,sun,fill);
 
   /* ---------- night: warm lamps, cool moonlight, glowing screens ----------
      one dial (NIGHT.k) blends every light between day and night, so the room can switch live with the site theme */
+  yield;
   const NIGHT={on:opts.night===true||(opts.night==='auto'&&stage.classList.contains('fc-dark')),time:0,k:-1,amb:0};NIGHT.amb=NIGHT.on?1:0;
   const LP=cfg.lamps;root.updateMatrixWorld(true);const wpos=o=>{const v=new T.Vector3();o.getWorldPosition(v);return v};
   const radTex=(stops)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),q=g.createRadialGradient(128,128,0,128,128,128);stops.forEach(s=>q.addColorStop(s[0],s[1]));g.fillStyle=q;g.fillRect(0,0,256,256);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t};
@@ -773,6 +782,7 @@ function start(stage,opts){
   /* monitor and laptop throw a cool glow onto the desk and me */
   const scr=LP.dk.screen,scP=wpos(scr),mon=new T.PointLight(0x9fc2ff,0,1.7,2);mon.position.set(scP.x,scP.y-.05,scP.z+.32);/* the screen glow is painted by its light pool; no real light needed */const Lmon=lamp(mon,.55,0x9fc2ff,1.7,2,.35,false);
   pool(scP.x,.763,scP.z+.3,.9,.55,.12,Lmon,coolT);halo(new T.Vector3(scP.x,scP.y,scP.z+.02),.95,.12,Lmon,coolT);
+  yield;
   /* moonlight through the window: a night sky in the glass and a pale patch on the floor */
   function fcTree(g,night){g.save();g.translate(16,0);let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;
     const bark=night?'#070c1f':'#5a4535';g.lineCap='round';g.strokeStyle=bark;g.fillStyle=bark;
@@ -825,7 +835,7 @@ function start(stage,opts){
     sky.material.opacity=k;sky.visible=k>.002&&LP.win.visible!==false}
   const roomItems=root.children.slice();
   /* I don't cast into the shadow map (a soft blob follows me), so the map only redraws when the oven door or tray move */
-  const av=W.Avatar();root.add(av.g);av.g.traverse(o=>{if(o.isMesh)o.castShadow=false});const shb=W.blob(root,.75,.75),pos=av.g.position;
+  yield;const av=yield*W.Avatar();yield;root.add(av.g);av.g.traverse(o=>{if(o.isMesh)o.castShadow=false});const shb=W.blob(root,.75,.75),pos=av.g.position;
   const dropT=[];root.traverse(o=>{if(o.isMesh&&!o.userData.skip&&(o===roomItems[0]||o.userData.block||o.userData.seat||o.userData.say!==undefined))dropT.push(o)});
   /* camera: frame the whole room inside the free part of the stage, at any size */
   const cam=new T.OrthographicCamera(-1,1,1,-1,.1,60),look=new T.Vector3(0,1,0),dir=new T.Vector3(5,4.2,5);cam.position.copy(look).add(dir);cam.lookAt(look);cam.updateMatrixWorld();
@@ -1138,6 +1148,7 @@ function start(stage,opts){
     const gy=st.held?st.dropY:st.gy;shb.position.set(pos.x,gy+.022,pos.z);shb.material.opacity=clamp(1-(pos.y-gy)/1.4,.15,1);
     if(sayT>0){sayT-=dt;if(sayT<=0)bubble.classList.remove('on')}
     if(sayT>-.3)placeBubble();syncCtl(t)}
+  yield;
   function hands(){av.g.updateMatrixWorld(true);av.arms[0].localToWorld(hA.set(0,-.4,0));av.arms[1].localToWorld(hB.set(0,-.4,0));hA.add(hB).multiplyScalar(.5);hA.x+=Math.sin(st.yaw)*.13;hA.z+=Math.cos(st.yaw)*.13;hA.y-=.035;return hA}
 
   const render=()=>renderer.render(scene,cam);let raf=0,last=0,dead=false,vis=true,acc=0,nfr=0,slow=0;
@@ -1150,8 +1161,9 @@ function start(stage,opts){
   const onRes=()=>{size();if(ready)render();checkVis()},onVis=()=>{document.hidden?stop():run()};
   addEventListener('turned',run); /* the room stands still while a page turns (lib/pageNav) */
   addEventListener('resize',onRes);addEventListener('scroll',checkVis,{passive:true});document.addEventListener('visibilitychange',onVis);
-  /* compile every material's shader before the reveal, a few at a time, so neither the page nor the
-     reveal freezes on one long compile (the result is identical: three reuses the compiled programs) */
+  /* before the reveal, a little at a time: compile every material's shader, then send every texture and shape to
+     the graphics chip by drawing the room in small groups off screen. So neither the page nor the reveal freezes
+     on one long first frame (the picture is identical: three reuses all of it) */
   const reveal=()=>{if(dead)return;
   update(.016,0);render();ready=true;
   if(loadEl){loadEl.classList.add('out');setTimeout(()=>loadEl.remove(),500)}
@@ -1162,12 +1174,35 @@ function start(stage,opts){
   (function prewarm(){const seen=new Set(),todo=[];
     /* match the state the room is drawn in: the lamps set by one update, every item shown */
     update(.016,0);const shown=intro.items.map(it=>it.o.visible);intro.items.forEach(it=>it.o.visible=true);
-    scene.traverse(o=>{const ms=o.material?[].concat(o.material):[];for(const m of ms)if(m&&!seen.has(m)){seen.add(m);todo.push(o)}});
+    const avShown=av.g.visible,shShown=shb.visible;av.g.visible=shb.visible=true;
+    const things=[],maps=new Set();
+    scene.traverse(o=>{if(o.isLight)o.layers.enable(30);const ms=o.material?[].concat(o.material):[];if(ms.length&&o.geometry)things.push(o);
+      for(const m of ms)if(m&&!seen.has(m)){seen.add(m);todo.push(o);for(const k of['map','alphaMap','bumpMap'])if(m[k]&&m[k].image)maps.add(m[k])}});
+    const rt=new T.WebGLRenderTarget(8,8);rt.texture.encoding=renderer.outputEncoding;const pics=[...maps];
+    const draw=some=>()=>{some.forEach(o=>o.layers.enable(30));cam.layers.set(30);renderer.shadowMap.needsUpdate=true;renderer.setRenderTarget(rt);
+      try{renderer.render(scene,cam)}finally{renderer.setRenderTarget(null);cam.layers.set(0);some.forEach(o=>o.layers.disable(30))}};
+    /* pictures first, then one object per material (that compiles its shader), then everything else in groups */
+    const jobs=pics.map(t=>()=>renderer.initTexture(t));for(const o of todo)jobs.push(draw([o]));
+    const first=new Set(todo),rest=things.filter(o=>!first.has(o));for(let k=0;k<rest.length;k+=16)jobs.push(draw(rest.slice(k,k+16)));
+    /* Let the graphics chip prepare the shaders in the background while the page carries on. three.js asks for each
+       one's result right away, which stops the page until it is done: so hold that question back, and fill in the
+       answers once they are ready. Without the extension this step is skipped and they are prepared one by one. */
+    const gl=renderer.getContext(),par=gl.getExtension('KHR_parallel_shader_compile');
+    const shaders=then=>{if(!par)return then();const ask=gl.getProgramParameter,check=renderer.debug.checkShaderErrors,late=[];let k=0;
+      const wait=t0=>{if(dead)return;if(performance.now()-t0<6000&&renderer.info.programs.some(p=>!ask.call(gl,p.program,par.COMPLETION_STATUS_KHR)))return void setTimeout(wait,16,t0);
+        for(const p of renderer.info.programs){const u=p.getUniforms();if(late.includes(u)){const full=new u.constructor(gl,p.program);u.seq=full.seq;u.map=full.map}}
+        for(const o of todo)for(const m of[].concat(o.material)){const mp=renderer.properties.get(m);if(mp.currentProgram)mp.uniformsList=mp.currentProgram.getUniforms().constructor.seqWithValue(mp.currentProgram.getUniforms().seq,mp.uniforms)}
+        then()};
+      const some=()=>{if(dead)return;const t0=performance.now();gl.getProgramParameter=function(p,q){return q===gl.ACTIVE_UNIFORMS?0:ask.call(gl,p,q)};renderer.debug.checkShaderErrors=false;
+        try{while(k<todo.length&&performance.now()-t0<8){const o=todo[k++];scene.traverse=function(cb){cb(o)};renderer.compile(scene,cam);delete scene.traverse}
+          for(const p of renderer.info.programs){const u=p.getUniforms();if(!u.seq.length&&!late.includes(u))late.push(u)}}
+        finally{delete scene.traverse;delete gl.getProgramParameter;renderer.debug.checkShaderErrors=check}
+        k<todo.length?setTimeout(some,0):wait(performance.now())};some()};
     let i=0;const step=()=>{if(dead)return;const t0=performance.now();
-      try{while(i<todo.length&&performance.now()-t0<12){const o=todo[i++];scene.traverse=function(cb){cb(o)};renderer.compile(scene,cam);delete scene.traverse}}
-      catch(e){delete scene.traverse;i=todo.length}
-      if(i<todo.length)setTimeout(step,0);else{intro.items.forEach((it,k)=>it.o.visible=shown[k]);reveal()}};
-    step()})();
+      try{while(i<jobs.length&&performance.now()-t0<8)jobs[i++]()}
+      catch(e){i=jobs.length}
+      if(i<jobs.length)setTimeout(step,0);else{rt.dispose();scene.traverse(o=>{if(o.isLight)o.layers.disable(30)});intro.items.forEach((it,k)=>it.o.visible=shown[k]);av.g.visible=avShown;shb.visible=shShown;renderer.shadowMap.needsUpdate=true;setTimeout(reveal,0)}};
+    shaders(step)})();
   window.__scene={st,pos,update,render,goTo,setFit,cam,cfg,nav,size,av,intro,hands,screen,renderer};
   return {setNight(v){NIGHT.on=!!v},
     /* the page is shown again: go straight to its day or night light, without the fade */
@@ -1192,7 +1227,12 @@ function mount(root,opts){opts=opts||{};if(root._fcMount){try{root._fcMount.dest
   const narrow=()=>{const w=root.getBoundingClientRect().width;if(w)root.classList.toggle('fc-narrow',w<900)};narrow();const nro=new ResizeObserver(narrow);nro.observe(root);
   let api=null,dead=false;
   /* let the loader paint, then build */
-  let begun=false;const kick=()=>{if(dead||begun)return;begun=true;try{api=start(root,opts);root._fcApi=api}catch(err){console.error(err);const l=q('.fc-load span');if(l)l.textContent='This scene needs WebGL, which is not available here.'}};
+  /* the room is put together in short turns of a few milliseconds, so the page never stands still for it */
+  let begun=false;const kick=()=>{if(dead||begun)return;begun=true;const job=start(root,opts);
+    const turn=()=>{if(dead){if(opts.drop)opts.drop();return}
+      try{const t0=performance.now();let r;do r=job.next();while(!r.done&&performance.now()-t0<8);
+        if(!r.done)return void setTimeout(turn,0);api=r.value;root._fcApi=api;applyTheme()}
+      catch(err){console.error(err);const l=q('.fc-load span');if(l)l.textContent='This scene needs WebGL, which is not available here.'}};turn()};
   const sized=()=>{const r=root.getBoundingClientRect();return r.width>0&&r.height>0};const tryKick=()=>{if(sized())kick()};
   requestAnimationFrame(()=>requestAnimationFrame(tryKick));setTimeout(tryKick,150);const kro=new ResizeObserver(tryKick);kro.observe(root);
   const handle={show(){applyTheme();if(api)api.settle()},setNight(v){if(api&&api.setNight)api.setNight(v)},setTexts(t){applyTexts(t);q('.hi').textContent=TX.title;q('.hint').textContent=TX.hint;if(api)api.refresh()},destroy(){dead=true;root._fcMount=null;themeOff();nro.disconnect();kro.disconnect();if(api)api.destroy();root.innerHTML=''}};root._fcMount=handle;return handle;
