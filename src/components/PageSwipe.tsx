@@ -1,38 +1,50 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { CASE_PATHS, cameFromHome, pendingSwipe, swipeArrived, swipeTo } from "@/lib/pageNav";
 
-/* Wraps every page. After the case-study Back button swipes a page out (see BackButton), the page
-   we land on slides in from the left. It runs before the first paint of the new page, so the
-   page never flashes in place first, and it only animates transform and opacity. */
+/* Wraps every page and plays the swipe between Home (or Work) and the case studies (see lib/pageNav). */
 export default function PageSwipe({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const router = useRouter();
+  const shown = useRef(pathname);
+  /** where each page was scrolled to when a case study was opened from it */
+  const spots = useRef<Record<string, number>>({});
 
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href]");
+      if (!a || a.getAttribute("target") === "_blank") return;
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const href = a.getAttribute("href")!;
+      const open = href !== pathname && CASE_PATHS.includes(href);
+      const back = href === "/" && CASE_PATHS.includes(pathname) && cameFromHome();
+      if (!open && !back) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (pendingSwipe()) return;
+      if (open) {
+        spots.current[pathname] = window.scrollY;
+        swipeTo("forward", () => router.push(href));
+      } else swipeTo("back", () => window.history.back());
+    };
+    window.addEventListener("click", onClick, true);
+    return () => window.removeEventListener("click", onClick, true);
+  }, [pathname, router]);
+
+  // before the new page's first paint
   useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    // drop the held end state of the swipe-out
-    el.getAnimations().forEach((a) => a.cancel());
-    let at = 0;
-    try {
-      at = Number(sessionStorage.getItem("dl-swipe") || 0);
-      sessionStorage.removeItem("dl-swipe");
-    } catch {}
-    if (!at || Date.now() - at > 2000) return;
-    el.animate(
-      [
-        { transform: "translateX(max(-12vw, -120px))", opacity: 0 },
-        { transform: "translateX(0)", opacity: 1 },
-      ],
-      { duration: 300, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
-    );
+    if (shown.current === pathname) return;
+    shown.current = pathname;
+    const dir = pendingSwipe();
+    if (dir) window.scrollTo({ top: dir === "back" ? (spots.current[pathname] ?? 0) : 0, behavior: "instant" });
+    // Next.js keeps the previous page in memory with its videos paused: start the looping ones again
+    document.querySelectorAll<HTMLVideoElement>("#page-root video[autoplay]").forEach((v) => {
+      if (v.paused && v.offsetParent) v.play().catch(() => {});
+    });
+    swipeArrived();
   }, [pathname]);
 
-  return (
-    <div id="page-root" ref={ref}>
-      {children}
-    </div>
-  );
+  return <div id="page-root">{children}</div>;
 }

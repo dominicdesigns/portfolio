@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 import { Hero, Stack, SectionTitle, Lead, Subhead, BulletList, Picture } from "@/components/case/blocks";
+import Reveal from "@/components/Reveal";
 import s from "@/components/case/Case.module.css";
 import { pageMeta } from "@/lib/seo";
 
@@ -29,7 +30,7 @@ export default function Aiaibot() {
           compact
         />
 
-        <Stack gap={24} className={s.tightTablet}>
+        <Stack rise gap={24} className={s.tightTablet}>
           <SectionTitle>Overview</SectionTitle>
           <Subhead>Business Goal</Subhead>
           <Lead>
@@ -45,7 +46,7 @@ export default function Aiaibot() {
           </Lead>
         </Stack>
 
-        <Stack gap={24} className={s.tightTablet}>
+        <Stack rise gap={24} className={s.tightTablet}>
           <SectionTitle>The Process</SectionTitle>
           <Subhead>Acquire Knowledge</Subhead>
           <Lead>
@@ -63,9 +64,9 @@ export default function Aiaibot() {
           />
         </Stack>
 
-        <Picture src={`${M}/pain-points.png`} ratio={2500 / 1399} />
+        <Reveal><Picture src={`${M}/pain-points.png`} ratio={2500 / 1399} /></Reveal>
 
-        <Stack gap={24} className={s.tightTablet}>
+        <Stack rise gap={24} className={s.tightTablet}>
           <SectionTitle>Personas</SectionTitle>
           <Subhead>Target</Subhead>
           <Lead>
@@ -86,7 +87,7 @@ export default function Aiaibot() {
           </Lead>
         </Stack>
 
-        <Picture src={`${M}/personas.jpg`} ratio={2560 / 1707} />
+        <Reveal><Picture src={`${M}/personas.jpg`} ratio={2560 / 1707} /></Reveal>
 
         <Stack gap={24} className={s.tightTablet}>
           <SectionTitle>Prototype</SectionTitle>
@@ -109,9 +110,9 @@ export default function Aiaibot() {
           </Lead>
         </Stack>
 
-        <Picture src={`${M}/prototype.png`} ratio={4 / 3} />
+        <Reveal><Picture src={`${M}/prototype.png`} ratio={4 / 3} /></Reveal>
 
-        <Stack gap={24} className={s.tightTablet}>
+        <Stack rise gap={24} className={s.tightTablet}>
           <SectionTitle>Conclusions</SectionTitle>
           <Subhead>Impact of the solution</Subhead>
           <Lead>
@@ -133,7 +134,7 @@ export default function Aiaibot() {
           </Lead>
         </Stack>
 
-        <Picture src={`${M}/closing.png`} ratio={4 / 3} />
+        <Reveal><Picture src={`${M}/closing.png`} ratio={4 / 3} /></Reveal>
       </main>
       <Footer />
       <BackToTop />

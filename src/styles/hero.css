@@ -26,6 +26,8 @@
 @keyframes fc-st-in{from{opacity:.02;filter:blur(6px)}to{opacity:1;filter:blur(0)}}
 .fc-pre .hi,.fc-root .copy .hi{pointer-events:auto;width:fit-content;cursor:default}
 .fc-staging .copy{visibility:hidden!important}
+/* back on Home: the text is simply there */
+.fc-pre.fc-done .fc-st-c,.fc-pre.fc-done .dl-pill,.fc-pre.fc-done .dl-pill-in,.fc-pre.fc-done .dl-pill::before,.fc-pre.fc-done .dl-pill::after{animation:none!important}
 @media (prefers-reduced-motion:reduce){.fc-st-c{animation:none!important}}
 .fc-root.fc-narrow .copy{translate:none!important}
 

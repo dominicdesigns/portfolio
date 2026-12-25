@@ -47,11 +47,18 @@ export function watchSystem() {
       if (s) apply(s);
     }
   };
+  // Home comes back from the browser's memory: pick up a theme change made on the case study
+  const onShow = (e: PageTransitionEvent) => {
+    const m = saved() ?? (mq.matches ? "dark" : "light");
+    if (e.persisted && m !== currentMode()) apply(m);
+  };
   mq.addEventListener("change", onChange);
   addEventListener("storage", onStorage);
+  addEventListener("pageshow", onShow);
   return () => {
     mq.removeEventListener("change", onChange);
     removeEventListener("storage", onStorage);
+    removeEventListener("pageshow", onShow);
   };
 }
 

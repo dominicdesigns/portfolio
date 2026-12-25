@@ -88,17 +88,21 @@
   font-weight: 400;
   letter-spacing: 0.48px;
   text-transform: uppercase;
-  color: #006e9c; /* Framer token db33a0d8: the same blue in light and dark */
+  color: var(--accent);
 }
 
 .title strong,
 .statement strong,
 .h3 strong,
 .h4 strong,
-.lead strong,
 .body strong {
   font-weight: 700;
   color: var(--ink);
+}
+
+/* in running text bold keeps the text's grey, as on the live site */
+.lead strong {
+  font-weight: 700;
 }
 
 .divider {
@@ -335,7 +339,7 @@
   font-size: 20px;
   line-height: 30px;
   letter-spacing: -0.3px;
-  color: #006e9c;
+  color: var(--accent);
 }
 
 /* ---------- card grid ---------- */
@@ -387,8 +391,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  width: 614px;
-  max-width: 100%;
+  width: 65%;
   padding: 24px;
   border-radius: 24px;
   background: var(--card);
@@ -419,10 +422,6 @@
 .processWide {
   gap: 52px;
   padding: 0;
-}
-
-.processWide .stepCard {
-  width: 666px;
 }
 
 /* ---------- media sections, impact, lists ---------- */
@@ -476,7 +475,7 @@
   line-height: 32px;
   font-weight: 500;
   letter-spacing: -0.24px;
-  color: #006e9c;
+  color: var(--accent);
 }
 
 .impactValue strong {
@@ -522,9 +521,53 @@
   gap: 54px;
 }
 
+.vWide,
 .vTab,
 .vPhone {
   display: none;
+}
+
+/* ---------- wide screens: the live site's own layout from 1440px ---------- */
+
+@media (min-width: 1440px) {
+  .summaryCell,
+  .summaryCell:last-child {
+    padding: 24px 32px 32px;
+  }
+
+  .summaryCell:first-child {
+    padding-left: 0;
+  }
+
+  .summaryCell p + p {
+    font-size: 20px;
+    line-height: 30px;
+    letter-spacing: -0.3px;
+  }
+
+  .signalList {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  /* figures the live wide layout shows at 16:9 */
+  .wide169 .heroMedia > div > div {
+    aspect-ratio: 16 / 9 !important;
+  }
+
+  .process:not(.processWide) {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .vDesk {
+    display: none;
+  }
+
+  .vWide {
+    display: inline;
+  }
 }
 
 /* ---------- tablet ---------- */
@@ -627,8 +670,7 @@
     padding: 24px 0 42px;
   }
 
-  .stepCard,
-  .processWide .stepCard {
+  .stepCard {
     width: 100%;
   }
 
@@ -664,6 +706,11 @@
     padding: 24px 24px 32px;
   }
 
+  .afterSummary,
+  .closing {
+    margin-top: 0;
+  }
+
   .title,
   .statement {
     font-size: 32px;
@@ -692,73 +739,34 @@
 }
 
 /* ---------- arriving on a case study ----------
-   everything starts moving on the first frame after the click, on a curve that shows content straight
-   away and settles softly: the title block and tags fade in, each headline word clears from a 5px blur
-   60ms after the one before, and the media rises 12px, all settling over about 1.3 seconds. */
-.heroIn {
-  animation: caseFade 1200ms cubic-bezier(0.25, 1, 0.5, 1) both;
+   the live site's motion and timing: the whole top block (back button, title, media, intro) fades in and
+   rises 40px in 1s; the client and year line has its own 20px on top, and the media its own 16px. */
+.hero {
+  animation: caseRise 1000ms cubic-bezier(0.45, 0, 0, 1) backwards;
+  --rise: 40px;
 }
 
-.heroTags {
-  animation: caseFade 1300ms cubic-bezier(0.25, 1, 0.5, 1) both;
-}
-
-.heroWord {
-  display: inline-block;
-  animation: caseWord 1200ms cubic-bezier(0.25, 1, 0.5, 1) both;
-  will-change: opacity, filter;
+.crumbs {
+  animation: caseRise 1100ms cubic-bezier(0.45, 0, 0, 1) backwards;
+  --rise: 20px;
 }
 
 .heroMediaIn {
-  animation: caseMedia 1300ms cubic-bezier(0.25, 1, 0.5, 1) both;
-  will-change: opacity, transform;
+  animation: caseRise 450ms cubic-bezier(0.25, 0.1, 0.25, 1) 100ms backwards;
+  --rise: 16px;
 }
 
-/* on a first visit the picture may still be on its way: its frame arrives with the text, and the picture
-   itself fades in the moment it is decoded (instantly when it is already cached) */
-.heroMediaIn :is(img, video) {
-  transition: opacity 500ms ease-out;
-}
-
-.heroStage:not([data-img]) .heroMediaIn :is(img, video) {
-  opacity: 0;
-}
-
-@keyframes caseMedia {
+/* 0.001, not 0: browsers skip fully transparent content when they time the page's first paint */
+@keyframes caseRise {
   from {
-    opacity: 0.15;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes caseFade {
-  from {
-    opacity: 0.15;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes caseWord {
-  from {
-    opacity: 0.15;
-    filter: blur(5px);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
+    opacity: 0.001;
+    transform: translateY(var(--rise));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .heroIn,
-  .heroTags,
-  .heroWord,
+  .hero,
+  .crumbs,
   .heroMediaIn {
     animation: none;
   }

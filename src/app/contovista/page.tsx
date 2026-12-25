@@ -19,6 +19,7 @@ import {
   Figure,
   SeeNext,
 } from "@/components/case/blocks";
+import Reveal from "@/components/Reveal";
 import s from "@/components/case/Case.module.css";
 import { pageMeta } from "@/lib/seo";
 
@@ -33,13 +34,14 @@ export default function Contovista() {
       <Header />
       <main className={s.content}>
         <Hero
+          mediaFade={false}
           client="Contovista"
           year="2025"
           title="Helping businesses better understand their financial health"
           media={{ ...png("hero"), caption: "Business Finance Manager" }}
           intro="I led the end-to-end design of Financial Key Metrics for Contovista's AI-powered Business Finance Manager, transforming complex transaction data into actionable financial guidance for thousands of small businesses using digital banking. Validated through two rounds of research showing faster comprehension and higher confidence in financial decisions."
           meta={[
-            { label: "Role", value: "Product Design, UX Research, Prototyping", tablet: "Product Designer\n\n", phone: "Product Designer" },
+            { label: "Role", value: "Product Design, UX Research, Prototyping", wide: "Product Designer\n\n", tablet: "Product Designer\n\n", phone: "Product Designer" },
             { label: "Team", value: "Front & Back End Developers Product Manager\nProduct Designers", phone: "Front & Back End Developers\nProduct Manager Product Designers" },
             { label: "Industry", value: "Finance, AI, B2B2C" },
             { label: "Skills", value: "Product Design\nUX Research\nPrototyping" },
@@ -63,7 +65,7 @@ export default function Contovista() {
           ]}
         />
 
-        <Stack gap={24} className={`${s.tightTablet} ${s.afterSummary}`}>
+        <Stack rise gap={24} className={`${s.tightTablet} ${s.afterSummary}`}>
           <Stack gap={64}>
             <Stack gap={64}>
               <Stack gap={24}>
@@ -74,7 +76,7 @@ export default function Contovista() {
                 <Statement>Users knew what they needed, but the challenge was displaying it clearly.</Statement>
                 <Lead>
                   {
-                    "After several months of research, prototyping and collaboration across Product, Engineering and Data teams, we introduced **Financial Key Metrics**, a new capability inside Contovista's Business Finance Manager that helps **micro to small businesses** understand their financial situation without requiring accounting expertise."
+                    "After several months of research, prototyping and collaboration across Product, Engineering and Data teams, we introduced __**Financial Key Metrics**__, a new capability inside Contovista's Business Finance Manager that helps __**micro to small businesses**__ understand their financial situation without requiring accounting expertise."
                   }
                 </Lead>
               </Stack>
@@ -138,7 +140,7 @@ export default function Contovista() {
           />
         </Stack>
 
-        <Stack gap={42}>
+        <Stack rise gap={42}>
           <Divider />
           <Stack gap={24}>
             <SectionTitle>**My process**</SectionTitle>
@@ -165,7 +167,7 @@ export default function Contovista() {
           </Stack>
         </Stack>
 
-        <Stack gap={24} className={s.tightTablet}>
+        <Stack rise gap={24} className={s.tightTablet}>
           <Subhead>Cross-functional collaboration</Subhead>
           <Lead>
             After each round I synthesised findings into shared documents and ran structured reviews with the Product Manager and Engineers, aligning the team on
@@ -174,12 +176,12 @@ export default function Contovista() {
           </Lead>
         </Stack>
 
-        <Stack gap={24} className={s.tightTablet}>
+        <Stack rise gap={24} className={s.tightTablet}>
           <SectionTitle>{"\n**Conclusions**"}</SectionTitle>
           <Subhead>The decision that shaped the outcome</Subhead>
           <Lead>
             {
-              "Looking back, the success of the project didn't come from individual screens. It came from a handful of product decisions that changed the experience. We stopped reporting data and started explaining it.\n\nInstead of asking users to interpret financial metrics themselves, every insight explains what happened, why it matters and when attention is required.\n\n"
+              "Looking back, the success of the project didn't come from individual screens. It came from a handful of product decisions that changed the experience. __We stopped reporting data and started explaining it.__\n\nInstead of asking users to interpret financial metrics themselves, every insight explains what happened, why it matters and when attention is required.\n\n"
             }
           </Lead>
           <Subhead>Looking back</Subhead>
@@ -199,7 +201,7 @@ export default function Contovista() {
         </Stack>
 
         <Stack gap={84} className={s.closing}>
-          <Figure {...png("components")} caption="Design system components" />
+          <Reveal><Figure {...png("components")} caption="Design system components" /></Reveal>
           <SeeNext slugs={["lisk", "aiaibot"]} />
         </Stack>
       </main>

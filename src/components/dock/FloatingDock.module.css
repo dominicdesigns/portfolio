@@ -147,3 +147,8 @@
     transition: none;
   }
 }
+
+/* stays in place while pages swipe behind it (globals.css) */
+:global(html[data-swipe]) .wrap:not(.hidden) {
+  view-transition-name: dock;
+}

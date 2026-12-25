@@ -5,6 +5,7 @@ import "@/styles/hero-pill.css";
 import Footer from "@/components/Footer";
 import CaseStudy from "@/components/CaseStudy";
 import { CASES } from "@/content/cases";
+import Reveal from "@/components/Reveal";
 import styles from "./page.module.css";
 import { pageMeta } from "@/lib/seo";
 
@@ -20,12 +21,12 @@ export default function Home() {
           <Header />
         </div>
       </section>
-      <main className={styles.container}>
-        <section className={styles.cases} aria-label="Case studies">
+      <main id="main" className={styles.container}>
+        <Reveal as="section" className={styles.cases} aria-label="Case studies">
           {CASES.map((c) => (
             <CaseStudy key={c.slug} c={c} />
           ))}
-        </section>
+        </Reveal>
         <Footer />
       </main>
       <Script src="/scripts/hero-pill.js" strategy="afterInteractive" />

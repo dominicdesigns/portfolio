@@ -833,7 +833,8 @@ function start(stage,opts){
   for(const x of BB[0])for(const y of BB[1])for(const z of BB[2]){const p=new T.Vector3(x,y,z).sub(look),u=p.dot(cr),v=p.dot(cu);u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
   let W_=1,H_=1;
   let lastW=0,lastH=0,resB=0,lastLift=-1;const vpS=document.createElement('div'),vpL=document.createElement('div');vpS.className=vpL.className='fc-vp';vpS.style.height='100svh';vpL.style.height='100lvh';stage.appendChild(vpS);stage.appendChild(vpL);
-  function size(){const r=wrap.getBoundingClientRect(),nw=Math.max(1,Math.round(r.width)),nh=Math.max(1,Math.round(r.height));if(nw!==lastW||nh!==lastH){if(nw!==lastW)resB=0;lastW=nw;lastH=nh;W_=nw;H_=nh;renderer.setSize(W_,H_,false)}
+  function size(){const r=wrap.getBoundingClientRect();if(!r.width&&lastW>1)return; /* the page is hidden, not resized */
+    const nw=Math.max(1,Math.round(r.width)),nh=Math.max(1,Math.round(r.height));if(nw!==lastW||nh!==lastH){if(nw!==lastW)resB=0;lastW=nw;lastH=nh;W_=nw;H_=nh;renderer.setSize(W_,H_,false)}
     {const sv=vpS.offsetHeight,lv=vpL.offsetHeight,top=r.top+(window.scrollY||0),over=sv&&lv>sv?Math.min(top+r.height,lv)-sv:-1,lift=over>-24?Math.round(over+24):0;if(lift!==lastLift){lastLift=lift;stage.style.setProperty('--fc-lift',lift+'px')}}
     const narrow=stage.classList.contains('fc-narrow'),c=copyEl.getBoundingClientRect(),hasCopy=c.height>0,L=narrow?10:24,R=L,Tp=(opts.bleedTop>0?opts.bleedTop|0:0)+(typeof opts.roomTop==='number'&&opts.roomTop>=0?opts.roomTop:((opts.topInset|0)||(narrow?84:100)));
     if(narrow&&hasCopy)resB=Math.max(resB,H_-(c.top-r.top)+14);const B=narrow&&hasCopy?resB:(typeof opts.roomBottom==='number'&&opts.roomBottom>=0?opts.roomBottom:28);
@@ -841,7 +842,7 @@ function start(stage,opts){
     const a0=narrow?Math.max(u0,-3.95):u0,a1=narrow?Math.min(u1,3.9):u1;av.hit.scale.set(narrow?1.9:1,narrow?1.25:1,narrow?1.9:1);
     const fw=Math.max(40,W_-L-R),fh=Math.max(40,H_-Tp-B),ppm=Math.min(fw/(a1-a0),fh/(v1-v0)),fx=L+fw/2-W_/2,fy=Tp+fh/2-H_/2,uc=(a0+a1)/2,vc=(v0+v1)/2;
     cam.left=uc-fx/ppm-W_/2/ppm;cam.right=cam.left+W_/ppm;cam.top=vc+fy/ppm+H_/2/ppm;cam.bottom=cam.top-H_/ppm;cam.updateProjectionMatrix()}
-  let ready=false;const ro=new ResizeObserver(()=>{size();if(ready)render()});ro.observe(wrap);ro.observe(copyEl);size();
+  let ready=false;const ro=new ResizeObserver(()=>{if(!ready)return size();if(wrap.clientWidth){size();render()}checkVis()});ro.observe(wrap);ro.observe(copyEl);size();
 
   const maxSp=1.35,st={held:false,vy:0,gy:0,sit:false,seat:null,typing:false,relax:false,act:null,dest:null,path:null,tr:null,walkT:0,budget:0,wvx:0,wvz:0,amp:0,sitK:0,jump:null,ph:0,sq:9,yaw:PI,yawT:PI,idle:0,next:7,tilt:0,
     dropY:0,dropUD:{},fit:'designer',look:'designer',swap:null,tray:'home',door:0,blink:2,blinkT:0,hold:0,up:0,L:1,pk:0,bend:0,bx:0,lg:[0,0],kn:[0,0],dq:0,bake:{ph:'knead',t:0,dur:4.5},chairZ:-1.5,chairGoal:-1.5,chairAttach:false};
@@ -1165,7 +1166,9 @@ function start(stage,opts){
       if(i<todo.length)setTimeout(step,0);else{intro.items.forEach((it,k)=>it.o.visible=shown[k]);reveal()}};
     step()})();
   window.__scene={st,pos,update,render,goTo,setFit,cam,cfg,nav,size,av,intro,hands,screen,renderer};
-  return {setNight(v){NIGHT.on=!!v},refresh(){subEl.textContent=FITS.none.sub;for(const q in btns){btns[q].setAttribute('aria-label',TX.labels[q]);btns[q].lastChild.textContent=TX.labels[q]}size();render()},
+  return {setNight(v){NIGHT.on=!!v},
+    /* the page is shown again: go straight to its day or night light, without the fade */
+    settle(){if(!intro.done||Math.abs(NIGHT.k-(NIGHT.on?1:0))<.001&&NIGHT.time===(NIGHT.on?4:0))return;NIGHT.time=NIGHT.on?4:0;NIGHT.amb=NIGHT.on?1:0;NIGHT.k=-1;size();update(.001,performance.now()/1000);render();checkVis()},refresh(){subEl.textContent=FITS.none.sub;for(const q in btns){btns[q].setAttribute('aria-label',TX.labels[q]);btns[q].lastChild.textContent=TX.labels[q]}size();render()},
     destroy(){dead=true;if(csHost)csHost.remove();removeEventListener('scroll',csDirty);removeEventListener('resize',csDirty);stop();ro.disconnect();removeEventListener('keydown',onKey);removeEventListener('resize',onRes);removeEventListener('scroll',checkVis);document.removeEventListener('visibilitychange',onVis);renderer.dispose();if(renderer.forceContextLoss)renderer.forceContextLoss()}};
 }
 
@@ -1178,18 +1181,18 @@ function mount(root,opts){opts=opts||{};if(root._fcMount){try{root._fcMount.dest
   /* follow the page it sits on: read the nearest solid background behind the scene, fall back to the system setting */
   const lum=el=>{for(;el&&el.nodeType===1;el=el.parentElement){const bg=getComputedStyle(el).backgroundColor,m=bg.match(/[\d.]+/g);if(m&&m.length>=3&&(m.length<4||+m[3]>.5)){const k=bg.indexOf('color(')===0?255:1;return(.2126*m[0]*k+.7152*m[1]*k+.0722*m[2]*k)/255}}return null};
   const mq=matchMedia('(prefers-color-scheme:dark)');
-  const applyTheme=()=>{let d;if(opts.theme==='dark')d=true;else if(opts.theme==='light')d=false;else{const l=lum(root.parentElement);d=l===null?mq.matches:l<.5}root.classList.toggle('fc-dark',d);if(opts.night==='auto'&&root._fcApi)root._fcApi.setNight(d)};
+  const applyTheme=()=>{if(!root.isConnected)return;let d;if(opts.theme==='dark')d=true;else if(opts.theme==='light')d=false;else{const l=lum(root.parentElement);d=l===null?mq.matches:l<.5}root.classList.toggle('fc-dark',d);if(opts.night==='auto'&&root._fcApi)root._fcApi.setNight(d)};
   applyTheme();const later=()=>setTimeout(applyTheme,80);mq.addEventListener('change',later);const mo=new MutationObserver(later);mo.observe(document.documentElement,{attributes:true});mo.observe(document.body,{attributes:true});const themeTick=setInterval(applyTheme,1500);
   const themeOff=()=>{mq.removeEventListener('change',later);mo.disconnect();clearInterval(themeTick)};
   root.innerHTML='<div class="scene"><canvas tabindex="0" aria-label="A 3D model of Domenico’s flat. Drag Domenico to the desk, kitchen, bike, photo wall or sofa."></canvas><div class="bubble" aria-live="polite"></div></div><div class="copy"><p class="hi"></p><p class="sub"></p><p class="hint"></p>'+(opts.controls==='row'?'<div class="fc-ctl fc-ctl-row" role="group" aria-label="Activities"></div>':'')+'</div>'+(['pins','rail','hotbar','arc','tabs'].includes(opts.controls)?'<div class="fc-ctl fc-ctl-'+opts.controls+'" role="group" aria-label="Activities"></div>':'')+''+(opts.loader===false?'':'<div class="fc-load">'+LOADER+'</div>');
   const q=s=>root.querySelector(s);const fill=()=>{q('.hi').textContent=TX.title;q('.sub').textContent=FITS.none.sub;q('.hint').textContent=TX.hint;const l=q('.fc-load span');if(l)l.textContent=TX.loading};fill();
-  const narrow=()=>root.classList.toggle('fc-narrow',root.getBoundingClientRect().width<900);narrow();const nro=new ResizeObserver(narrow);nro.observe(root);
+  const narrow=()=>{const w=root.getBoundingClientRect().width;if(w)root.classList.toggle('fc-narrow',w<900)};narrow();const nro=new ResizeObserver(narrow);nro.observe(root);
   let api=null,dead=false;
   /* let the loader paint, then build */
   let begun=false;const kick=()=>{if(dead||begun)return;begun=true;try{api=start(root,opts);root._fcApi=api}catch(err){console.error(err);const l=q('.fc-load span');if(l)l.textContent='This scene needs WebGL, which is not available here.'}};
   const sized=()=>{const r=root.getBoundingClientRect();return r.width>0&&r.height>0};const tryKick=()=>{if(sized())kick()};
   requestAnimationFrame(()=>requestAnimationFrame(tryKick));setTimeout(tryKick,150);const kro=new ResizeObserver(tryKick);kro.observe(root);
-  const handle={setNight(v){if(api&&api.setNight)api.setNight(v)},setTexts(t){applyTexts(t);q('.hi').textContent=TX.title;q('.hint').textContent=TX.hint;if(api)api.refresh()},destroy(){dead=true;root._fcMount=null;themeOff();nro.disconnect();kro.disconnect();if(api)api.destroy();root.innerHTML=''}};root._fcMount=handle;return handle;
+  const handle={show(){applyTheme();if(api)api.settle()},setNight(v){if(api&&api.setNight)api.setNight(v)},setTexts(t){applyTexts(t);q('.hi').textContent=TX.title;q('.hint').textContent=TX.hint;if(api)api.refresh()},destroy(){dead=true;root._fcMount=null;themeOff();nro.disconnect();kro.disconnect();if(api)api.destroy();root.innerHTML=''}};root._fcMount=handle;return handle;
 }
 window.FourCorners={mount};
 })();

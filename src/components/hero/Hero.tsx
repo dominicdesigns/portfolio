@@ -4,9 +4,11 @@
 /* Four corners: an interactive 3D model of Domenico's flat, used as the homepage hero.
    The room itself is one script (public/scene/four-corners.js, built on three.js r128).
    This component paints the intro text straight away, shows the dots loader in the room area,
-   mounts the scene once the page has loaded, then hands the text over to the scene. */
+   mounts the scene once the page has loaded, then hands the text over to the scene.
+   The room is built once per visit: it lives in its own element, stays loaded (paused) while another page is
+   open, and is simply there again when the visitor returns to Home. */
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { HERO_CASES, HERO_LAYOUT, HERO_TEXTS } from "@/content/hero";
 import { runLoader } from "./loader";
 import "@/styles/hero.css";
@@ -19,6 +21,26 @@ const ASSETS = {
   "img/a2.jpg": "/scene/img/a2.jpg",
   "img/p3.jpg": "/scene/img/p3.jpg",
 };
+
+type Room = {
+  host: HTMLDivElement;
+  scene: any;
+  /** the scene reads its layout from here */
+  opts: any;
+  ready: boolean;
+  /** ends the wait for the first text change (see swap) */
+  release: (() => void) | null;
+  dead: boolean;
+};
+let room: Room | null = null;
+
+function dropRoom(r: Room) {
+  r.dead = true;
+  r.release?.();
+  r.scene?.destroy();
+  r.host.remove();
+  if (room === r) room = null;
+}
 
 const pending: Record<string, Promise<void>> = {};
 function loadScript(src: string): Promise<void> {
@@ -58,10 +80,12 @@ function afterLoad(): Promise<void> {
   });
 }
 
-/* resolves once the page's slide-in (PageSwipe) has finished, then waits for an idle moment */
+/* resolves once the page's swipe (lib/pageNav) has finished, then waits for an idle moment */
 async function settledPage(): Promise<void> {
-  const root = document.getElementById("page-root");
-  const running = root?.getAnimations?.() ?? [];
+  const swiping = document.documentElement.dataset.swipe && document.getAnimations;
+  const running = swiping
+    ? document.getAnimations().filter((a) => (a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith("::view-transition"))
+    : [];
   if (!running.length) return;
   await Promise.all(running.map((a) => a.finished.catch(() => undefined)));
   await new Promise<void>((resolve) => {
@@ -187,7 +211,6 @@ export default function Hero() {
   const texts = HERO_TEXTS;
   const mountRef = useRef<HTMLDivElement>(null);
   const preRef = useRef<HTMLDivElement>(null);
-  const optsRef = useRef<any>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [loaderGone, setLoaderGone] = useState(false);
   const hLoading = useRef(true);
@@ -233,10 +256,48 @@ export default function Hero() {
     return () => clearTimeout(t);
   }, [state]);
 
+  /* before paint, when Home is shown (first visit, or back from another page) */
+  useLayoutEffect(() => {
+    const mount = mountRef.current!;
+    const pre = preRef.current!;
+    const shownAt = performance.now();
+    if (room?.ready) {
+      if (room.host.parentNode !== mount) {
+        /* Home itself was built anew: put the running room in, with the room's own copy of the text */
+        mount.append(room.host);
+        room.release?.();
+        room.host.classList.remove("fc-staging");
+        pre.style.visibility = "hidden";
+        setState("ready");
+      }
+      /* the theme may have changed meanwhile: light the room for it before the page is painted */
+      room.scene?.show?.();
+      if (hLoading.current) endLoader();
+    }
+    return () => {
+      /* the intro text has played: it must not blur in again when Home is shown again */
+      if (performance.now() - shownAt > 50) pre.classList.add("fc-done"); // (React's dev-only double run is instant)
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!loaderGone || !room) return;
+    room.host.removeAttribute("data-fc-loading");
+    room.host.style.isolation = "";
+  }, [loaderGone]);
+
+  /* builds the room, once. Leaving Home doesn't stop or remove it. */
   useEffect(() => {
-    let cancelled = false;
-    let scene: any = null;
-    let cleanupSwap: (() => void) | null = null;
+    const mount = mountRef.current;
+    const pre = preRef.current;
+    if (!mount || !pre || room?.host.parentNode === mount) return;
+    if (room) dropRoom(room);
+    const host = document.createElement("div");
+    host.style.cssText = "position:absolute;inset:0;isolation:isolate";
+    host.setAttribute("data-fc-loading", "");
+    mount.append(host);
+    const self: Room = { host, scene: null, opts: null, ready: false, release: null, dead: false };
+    room = self;
     const total = SUB_DELAY + wordCount(texts.subIdle) * wordStep(texts.subIdle) + 750;
     const painted = paintedAt();
     introEnd.current = (painted ?? performance.now()) + total;
@@ -245,7 +306,7 @@ export default function Hero() {
       try {
         const w = window as any;
         await afterLoad();
-        if (cancelled) return;
+        if (self.dead) return;
         if (!w.THREE) {
           preload(THREE_URL);
           preload(SCENE_URL);
@@ -255,13 +316,12 @@ export default function Hero() {
         /* building the room is heavy work: start it once the heading has finished, so neither stutters */
         const untilIntro = introEnd.current - performance.now();
         if (untilIntro > 0) await new Promise((r) => setTimeout(r, untilIntro));
-        /* coming back from a case study, the page is still sliding in: let it finish first,
-           or the room's build freezes the slide halfway */
+        /* arriving on Home from another page: let it finish sliding in before the room is built */
         await settledPage();
-        if (cancelled || !mountRef.current) return;
-        scene = w.FourCorners.mount(
-          mountRef.current,
-          (optsRef.current = {
+        if (self.dead) return;
+        self.scene = w.FourCorners.mount(
+          host,
+          (self.opts = {
             texts,
             assets: ASSETS,
             theme: "auto",
@@ -277,27 +337,28 @@ export default function Hero() {
             loader: false,
             copyNow: true,
             onReady: () => {
-              if (!cancelled) setState("ready");
+              if (self.dead) return;
+              self.ready = true;
+              setState("ready");
             },
           }),
         );
-        const host = mountRef.current;
         /* the visible intro stays while the loader covers the room; the room's copy takes over once the room has risen in */
         const realSwap = () => {
-          if (cancelled) return;
+          if (self.dead) return;
           if (hLoading.current) {
             swapWait.current = realSwap;
             return;
           }
           host.classList.remove("fc-staging");
-          if (preRef.current) preRef.current.style.visibility = "hidden";
+          pre.style.visibility = "hidden";
         };
         /* the intro that blurred in first stays exactly where it is; the scene's copy only takes over when the
            scene changes the text (an activity starts) or the window is resized */
         const swap = () => {
-          if (cancelled) return;
+          if (self.dead) return;
           const copy = host.querySelector(".copy") as HTMLElement | null;
-          if (!copy || !preRef.current) return realSwap();
+          if (!copy) return realSwap();
           const text = () => (copy.textContent || "").replace(/\s+/g, " ").trim();
           const first = text();
           host.classList.add("fc-staging");
@@ -317,15 +378,16 @@ export default function Hero() {
           const done = () => {
             mo.disconnect();
             window.removeEventListener("resize", onResize);
+            self.release = null;
           };
           window.addEventListener("resize", onResize, { passive: true });
-          cleanupSwap = done;
+          self.release = done;
         };
         const handoff = () => {
-          if (cancelled) return;
+          if (self.dead) return;
           const sceneHi = host.querySelector(".copy .hi") as HTMLElement | null;
           splitHeading(sceneHi);
-          const preC = preRef.current?.querySelector(".c") as HTMLElement | null;
+          const preC = pre.querySelector(".c") as HTMLElement | null;
           const preHi = preC?.querySelector(".hi") as HTMLElement | null;
           if (!sceneHi || !preC || !preHi) return swap();
           const a = preHi.getBoundingClientRect(),
@@ -344,17 +406,20 @@ export default function Hero() {
           setTimeout(handoff, wait);
         } else handoff();
       } catch {
-        if (!cancelled) {
+        if (!self.dead) {
           hLoading.current = false;
           setState("failed");
         }
       }
     };
     run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-    /* crossing the phone breakpoint (rotation, window resize) switches the room's top space and re-frames the scene */
+  /* crossing the phone breakpoint (rotation, window resize) switches the room's top space and re-frames the scene */
+  useEffect(() => {
     const reframe = () => {
-      const o = optsRef.current;
+      const o = room?.opts;
       if (!o) return;
       const v = effectiveTop();
       if (o.roomTop === v) return;
@@ -365,37 +430,17 @@ export default function Hero() {
         s.render();
       }
     };
+    reframe(); /* the window may have changed while another page was open */
     addEventListener("resize", reframe);
-
-    const mount = mountRef.current;
-    const pre = preRef.current;
-    return () => {
-      cancelled = true;
-      removeEventListener("resize", reframe);
-      cleanupSwap?.();
-      swapWait.current = null;
-      scene?.destroy();
-      if (pre) {
-        pre.style.visibility = "";
-        const c = pre.querySelector(".c") as HTMLElement | null;
-        if (c) {
-          c.style.transition = "";
-          c.style.transform = "";
-        }
-      }
-      mount?.classList.remove("fc-staging");
-    };
+    return () => removeEventListener("resize", reframe);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const step = wordStep(texts.subIdle) + "ms";
   return (
     <div style={{ position: "absolute", inset: 0, minHeight: 320, overflow: "visible" }}>
-      <div
-        ref={mountRef}
-        data-fc-loading={loaderGone ? undefined : ""}
-        style={{ position: "absolute", inset: 0, isolation: loaderGone ? undefined : "isolate" }}
-      />
+      {/* the room's own element is added here by the effects above */}
+      <div ref={mountRef} style={{ position: "absolute", inset: 0 }} />
       <div
         ref={preRef}
         className="fc-pre"

@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 import { Hero, Stack, SectionTitle, Lead, Picture } from "@/components/case/blocks";
+import Reveal from "@/components/Reveal";
 import s from "@/components/case/Case.module.css";
 import { pageMeta } from "@/lib/seo";
 
@@ -30,7 +31,7 @@ export default function UnexpectedItaly() {
           topPad={[1, 2]}
         />
 
-        <Stack gap={24} className={s.tightTablet}>
+        <Stack rise gap={24} className={s.tightTablet}>
           <SectionTitle>{"\n**2025 · Transforming tourism into a sustainable, local-first digital experience.**"}</SectionTitle>
           {/* one text block on the live page: its paragraphs sit with no gap between them */}
           <div>
@@ -56,9 +57,9 @@ export default function UnexpectedItaly() {
           </div>
         </Stack>
 
-        <Picture src={`${M}/website.png`} ratio={6126 / 15286} radius={16} alt="Unexpected Italy website" />
-        <Picture src={`${M}/screens.png`} ratio={7590 / 5314} />
-        <Picture src={`${M}/closing.png`} ratio={4446 / 2152} />
+        <Reveal><Picture src={`${M}/website.png`} ratio={6126 / 15286} radius={16} alt="Unexpected Italy website" /></Reveal>
+        <Reveal><Picture src={`${M}/screens.png`} ratio={7590 / 5314} /></Reveal>
+        <Reveal><Picture src={`${M}/closing.png`} ratio={4446 / 2152} /></Reveal>
       </main>
       <Footer />
       <BackToTop />

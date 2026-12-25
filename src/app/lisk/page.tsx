@@ -20,6 +20,7 @@ import {
   Process,
   SeeNext,
 } from "@/components/case/blocks";
+import Reveal from "@/components/Reveal";
 import s from "@/components/case/Case.module.css";
 import { pageMeta } from "@/lib/seo";
 
@@ -54,11 +55,13 @@ export default function Lisk() {
             {
               label: "The problem",
               text: "In 2018, crypto was new to most people, require users to familiarize with numerous new concepts. Lisk didn't store passwords, so a lost passphrase meant a lost account.",
+              wide: "In 2018, crypto was new and unfamiliar to most people. Lisk didn’t store passwords, so a lost passphrase meant a lost account.",
               tablet: "In 2018, crypto was new and unfamiliar to most people. Lisk didn’t store passwords, so a lost passphrase meant a lost account.",
             },
             {
               label: "What I did",
               text: "As first designer, led research, prototyping and testing for Lisk Mobile, with onboarding that guides users and protects their passphrase.",
+              wide: "As first designer, led research, prototyping and testing for Lisk Mobile, with onboarding that keeps the passphrase safe.",
               tablet: "As first designer, led research, prototyping and testing for Lisk Mobile, with onboarding that keeps the passphrase safe.",
             },
             {
@@ -89,7 +92,7 @@ export default function Lisk() {
           ]}
         />
 
-        <Stack gap={24} className={s.tightTablet}>
+        <Stack rise gap={24} className={s.tightTablet}>
           <Stack gap={62}>
             <Stack gap={24}>
               <SectionTitle>**Impact**</SectionTitle>
@@ -113,7 +116,7 @@ export default function Lisk() {
           <Stack gap={64}>
             <Lead>
               {
-                "Lisk Mobile App launched in October 4, 2018 at Lisk Berlin Meetup and it was successful. The Lisk Mobile App **has significantly improved accessibility and engagement** by providing a user-friendly mobile platform for managing LSK tokens, staking, and interacting with the Lisk blockchain, making it easier for both technical and non-technical users to participate.\n\nThis has led to increased adoption, enhanced community involvement, and a stronger, more decentralized Lisk ecosystem. The community shared with us great feedback, and helped us further improve the initial concept."
+                "Lisk Mobile App launched in October 4, 2018 at Lisk Berlin Meetup and it was successful. The Lisk Mobile App __**has significantly improved accessibility and engagement**__ by providing a user-friendly mobile platform for managing LSK tokens, staking, and interacting with the Lisk blockchain, making it easier for both technical and non-technical users to participate.\n\nThis has led to increased adoption, enhanced community involvement, and a stronger, more decentralized Lisk ecosystem. The community shared with us great feedback, and helped us further improve the initial concept."
               }
             </Lead>
             <Stack gap={84}>
@@ -136,13 +139,15 @@ export default function Lisk() {
                 <Figure {...png("sign-in")} caption="Sign in" ratio={4001 / 2251} framed />
               </MediaSection>
               <MediaSection title="**Home Activity**" text="Lightweight home screen displaying a quick overview of the account's recent activity.">
-                <Figure {...png("home")} caption="Home activity" ratio={5000 / 2734} framed />
+                <div className={s.wide169}>
+                  <Figure {...png("home")} caption="Home activity" ratio={5000 / 2734} framed />
+                </div>
               </MediaSection>
             </Stack>
           </Stack>
         </Stack>
 
-        <Stack gap={24} className={`${s.tightTablet} ${s.liskProcess}`}>
+        <Stack rise gap={24} className={`${s.tightTablet} ${s.liskProcess}`}>
           <Stack gap={64} className={s.liskProcessHead}>
             <Divider />
             <Statement>The process</Statement>
@@ -163,9 +168,9 @@ export default function Lisk() {
           </Lead>
         </Stack>
 
-        <Picture src={`${M}/analysis.png`} ratio={4 / 3} alt="" />
+        <Reveal><Picture src={`${M}/analysis.png`} ratio={4 / 3} alt="" /></Reveal>
 
-        <Stack gap={24} className={s.tightTablet}>
+        <Stack rise gap={24} className={s.tightTablet}>
           <SectionTitle>**Information architecture**</SectionTitle>
           <div>
             <Lead>
@@ -196,7 +201,7 @@ export default function Lisk() {
           />
         </Stack>
 
-        <Stack gap={24} className={s.tightTablet}>
+        <Stack rise gap={24} className={s.tightTablet}>
           <SectionTitle>**How I validated the designs**</SectionTitle>
           <Stack gap={64}>
             <Stack gap={52}>
@@ -230,8 +235,8 @@ export default function Lisk() {
                 team.
               </Lead>
             </Stack>
-            <Picture {...png("testing")} ratio={2600 / 1800} />
-            <Picture {...png("closing")} ratio={4592 / 2400} />
+            <Reveal><Picture {...png("testing")} ratio={2600 / 1800} /></Reveal>
+            <Reveal><Picture {...png("closing")} ratio={4592 / 2400} /></Reveal>
           </Stack>
         </Stack>
 
