@@ -764,10 +764,41 @@
   }
 }
 
+/* Arriving with a page turn (lib/pageNav): the content rises into place as the page lands, one part after the
+   other: client and year, title, media, intro. The back button is part of the page itself. */
+:global(html[data-turned]) .hero {
+  animation: none;
+}
+
+:global(html[data-turned]) :is(.crumbs, .title, .heroMain > :last-child, .heroInfo) {
+  animation: caseRise 800ms cubic-bezier(0.22, 0.8, 0.3, 1) var(--wait) backwards;
+}
+
+:global(html[data-turned]) .crumbs {
+  --rise: 24px;
+  --wait: 160ms;
+}
+
+:global(html[data-turned]) .title {
+  --rise: 32px;
+  --wait: 220ms;
+}
+
+:global(html[data-turned]) .heroMain > :last-child {
+  --rise: 48px;
+  --wait: 300ms;
+}
+
+:global(html[data-turned]) .heroInfo {
+  --rise: 48px;
+  --wait: 380ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero,
   .crumbs,
-  .heroMediaIn {
+  .heroMediaIn,
+  :global(html[data-turned]) :is(.crumbs, .title, .heroMain > :last-child, .heroInfo) {
     animation: none;
   }
 }

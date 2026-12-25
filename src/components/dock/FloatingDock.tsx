@@ -1,12 +1,14 @@
 "use client";
 
-// The floating dock: Home, Work, Experiments, About, Resume, fixed at the bottom centre of every page.
+// The floating dock: Home, Work, Experiments, About, Resume, fixed at the bottom centre of every page
+// except the case studies, as on the live site.
 // Same look as the live Framer component; the show/hide logic is ported from its code override
 // withScrollHideFade (Examples.tsx): hidden until the first real scroll past 60px, then shown for the
 // rest of the visit, except within 24px of the page bottom so it never covers the footer.
 import { startTransition, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CASE_PATHS } from "@/lib/pageNav";
 import { ICONS } from "./icons";
 import styles from "./FloatingDock.module.css";
 
@@ -32,6 +34,7 @@ declare global {
 
 export default function FloatingDock() {
   const pathname = usePathname();
+  const off = CASE_PATHS.includes(pathname);
   // false on server and client alike on the first load, so hydration matches
   const [hidden, setHidden] = useState(true);
   const [gone, setGone] = useState(true); // visibility:hidden once the exit has finished
@@ -48,6 +51,7 @@ export default function FloatingDock() {
   }, [hidden]);
 
   useEffect(() => {
+    if (off) return;
     if (revealedThisVisit) revealedRef.current = true;
     let lastHeight = document.documentElement.scrollHeight;
     let ticking = false;
@@ -90,7 +94,9 @@ export default function FloatingDock() {
       window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(frame);
     };
-  }, [pathname]);
+  }, [pathname, off]);
+
+  if (off) return null;
 
   return (
     <div

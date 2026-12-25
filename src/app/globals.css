@@ -320,28 +320,19 @@ html[data-theme="dark"] .dl-glow {
   }
 }
 
-/* The swipe between Home (or Work) and a case study (lib/pageNav): both pages are on screen together. One fades
-   out exactly as fast as the other fades in, so the background never dips or flashes; the dock stays put. */
+/* Turning the page between Home (or Work) and a case study (lib/pageNav). The case study is a solid page lying
+   on top: opening slides it in from the right over Home, Back slides it off again with Home already underneath.
+   Neither page is ever see-through, so the two never show through each other. The page underneath drifts a
+   little and sits in the shade, together with its dock (case studies have none). */
 html[data-swipe] {
-  --out: -240px;
-  --in: 120px;
+  --turn: 800ms cubic-bezier(0.42, 0.1, 0.24, 1) both;
+  --shade: 0.9;
+  --edge: 0 0 48px rgba(16, 24, 40, 0.16);
 }
 
-html[data-swipe="back"] {
-  --out: 240px;
-  --in: -120px;
-}
-
-@media (max-width: 999.98px) {
-  html[data-swipe] {
-    --out: -24vw;
-    --in: 12vw;
-  }
-
-  html[data-swipe="back"] {
-    --out: 24vw;
-    --in: -12vw;
-  }
+html[data-swipe][data-theme="dark"] {
+  --shade: 0.55;
+  --edge: 0 0 48px rgba(0, 0, 0, 0.6);
 }
 
 html[data-swipe]::view-transition {
@@ -353,34 +344,45 @@ html[data-swipe]::view-transition-group(*) {
   animation: none;
 }
 
-html[data-swipe]::view-transition-old(root) {
-  mix-blend-mode: plus-lighter;
-  animation:
-    swipe-fade 260ms linear reverse both,
-    swipe-out 260ms cubic-bezier(0.4, 0, 0.6, 1) both;
-}
-
+html[data-swipe]::view-transition-old(root),
 html[data-swipe]::view-transition-new(root) {
-  mix-blend-mode: plus-lighter;
-  animation:
-    swipe-fade 260ms linear both,
-    swipe-in 460ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  mix-blend-mode: normal;
+  background: var(--bg);
 }
 
-@keyframes swipe-fade {
+html[data-swipe="forward"]::view-transition-new(root) {
+  z-index: 1;
+  box-shadow: var(--edge);
+  animation: page-over var(--turn);
+}
+
+html[data-swipe="forward"]::view-transition-old(root) {
+  animation: page-under var(--turn);
+}
+
+html[data-swipe="back"]::view-transition-old(root) {
+  z-index: 1;
+  box-shadow: var(--edge);
+  animation: page-over var(--turn);
+  animation-direction: reverse;
+  animation-timing-function: cubic-bezier(0.76, 0, 0.58, 0.9);
+}
+
+html[data-swipe="back"]::view-transition-new(root) {
+  animation: page-under var(--turn);
+  animation-direction: reverse;
+  animation-timing-function: cubic-bezier(0.76, 0, 0.58, 0.9);
+}
+
+@keyframes page-over {
   from {
-    opacity: 0;
+    transform: translateX(calc(100% + 48px));
   }
 }
 
-@keyframes swipe-out {
+@keyframes page-under {
   to {
-    transform: translateX(var(--out));
-  }
-}
-
-@keyframes swipe-in {
-  from {
-    transform: translateX(var(--in));
+    transform: translateX(-20%);
+    filter: brightness(var(--shade));
   }
 }

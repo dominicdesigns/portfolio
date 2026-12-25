@@ -9,7 +9,7 @@ import styles from "./Case.module.css";
 /* Port of the Framer override withSmartBack: goes back through history when the visitor came
    from another page of this site (so that page keeps its scroll), otherwise links to the homepage.
    When that page is Home, components/PageSwipe handles the click first.
-   Without Lenis, Next.js already opens a new page at the top, so only the back logic remains. */
+   PageSwipe also decides where a case study opens: at this button. */
 function hasPreviousPageOnSite(): boolean {
   const nav = (window as unknown as { navigation?: { currentEntry?: { index: number }; entries?: () => { url?: string }[] } })
     .navigation;
@@ -37,16 +37,12 @@ export default function BackButton() {
   useEffect(() => {
     router.prefetch("/");
   }, [router]);
-  useEffect(() => {
-    // a case study always opens with the title in view, unless the visitor came back through history
-    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    if (nav?.type !== "back_forward") window.scrollTo(0, 0);
-  }, []);
 
   return (
     <Link
       href="/"
       aria-label="Back"
+      data-case-back=""
       className={styles.back}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return;

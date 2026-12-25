@@ -1,5 +1,5 @@
-/* The swipe between Home (or Work) and a case study. Home glides out to the left and the case study settles in
-   from the right; Back does the reverse. The browser animates pictures of the two pages (a view transition),
+/* Turning the page between Home (or Work) and a case study. The case study slides in from the right over Home,
+   as one solid page; Back slides it off again. The browser animates pictures of the two pages (a view transition),
    so it stays off the main thread; browsers without that simply show the new page.
    Pages change in place, never as a full page load: Next.js keeps Home mounted in the background, so its
    3D room (components/hero/Hero) is still there and running when the visitor comes back.
@@ -9,18 +9,22 @@ export const CASE_PATHS = ["/contovista", "/lisk", "/aiaibot", "/unexpected-ital
 
 export type SwipeDir = "back" | "forward";
 
+type Turn = { ready: Promise<void>; finished: Promise<void> };
+/** the page turn on screen right now, and when it started moving */
+let turning: { t: Turn; since: number } | null = null;
+
 type Going = { dir: SwipeDir; arrived: () => void };
 let going: Going | null = null;
 
 /** the direction of a swipe whose page has not arrived yet */
 export const pendingSwipe = () => going?.dir ?? null;
 
-/** Swipes to another page; `go` starts the navigation. The page being left stays on screen, and moves out
-    together with the new one moving in (globals.css, [data-swipe]), so there is never an empty moment between. */
+/** Swipes to another page; `go` starts the navigation. Both pages are on screen
+    together, one lying on the other (globals.css, [data-swipe]), so there is never an empty moment between. */
 export function swipeTo(dir: SwipeDir, go: () => void) {
   if (going) return;
   const doc = document as Document & {
-    startViewTransition?: (cb: () => Promise<void>) => { ready: Promise<void>; finished: Promise<void> };
+    startViewTransition?: (cb: () => Promise<void>) => Turn;
   };
   const root = document.documentElement;
   const plain = !doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -37,6 +41,8 @@ export function swipeTo(dir: SwipeDir, go: () => void) {
   setTimeout(mine.arrived, 1500);
   if (plain) return go();
   root.dataset.swipe = dir;
+  // times the case study's content with the slide (Case.module.css); stays set, as removing it would replay that
+  root.dataset.turned = "";
   const t = doc.startViewTransition!(
     () =>
       new Promise<void>((resolve) => {
@@ -44,10 +50,30 @@ export function swipeTo(dir: SwipeDir, go: () => void) {
         go();
       }),
   );
-  t.ready.catch(() => {});
+  t.ready.then(
+    () => (turning = { t, since: performance.now() }),
+    () => {},
+  );
   t.finished.catch(() => {}).then(() => {
+    if (turning?.t === t) turning = null;
     if (!going) delete root.dataset.swipe;
   });
+}
+
+/** The browser drops clicks while a page is turning. A click on the arriving page (a quick Back, say) finishes the
+    turn at three times the speed and then goes through. Double clicks and clicks in the first moments, when the
+    page is still far from its place, are left alone. */
+export function clickDuringTurn(e: MouseEvent) {
+  if (!turning || !e.isTrusted || e.detail > 1 || performance.now() - turning.since < 250) return;
+  const { clientX, clientY } = e;
+  const { t } = turning;
+  turning = null;
+  document.getAnimations().forEach((a) => {
+    if (/^page-(over|under)$/.test((a as CSSAnimation).animationName ?? "")) a.updatePlaybackRate(3);
+  });
+  t.finished.then(() => {
+    document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>("a[href], button")?.click();
+  }, () => {});
 }
 
 /** the new page is in place */
