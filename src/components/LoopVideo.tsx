@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { afterStill, onFirstFrame } from "@/lib/video";
+import { afterFirstView, afterStill, onFirstFrame, stillStyle } from "@/lib/video";
 import { afterTurn } from "@/lib/pageNav";
 
 const fill: CSSProperties = { position: "absolute", inset: 0, display: "block", width: "100%", height: "100%", objectFit: "cover" };
@@ -28,6 +28,7 @@ export default function LoopVideo({
   const still = useRef<HTMLImageElement>(null);
   const [near, setNear] = useState(false);
   const [showing, setShowing] = useState(false);
+  const [covered, setCovered] = useState(false);
 
   useEffect(() => {
     const v = ref.current;
@@ -41,8 +42,9 @@ export default function LoopVideo({
       },
       { rootMargin: margin },
     );
-    io.observe(v);
+    const cancel = afterFirstView(() => io.observe(v));
     return () => {
+      cancel();
       io.disconnect();
       stop();
     };
@@ -65,7 +67,10 @@ export default function LoopVideo({
       { threshold: 0.15 },
     );
     io.observe(v);
-    const stop = onFirstFrame(v, () => setShowing(true));
+    const stop = onFirstFrame(v, () => {
+      setShowing(true);
+      setCovered(true);
+    });
     /* Low Power Mode on iPhone blocks autoplay: the first touch starts it */
     addEventListener("touchstart", play, { passive: true });
     document.addEventListener("visibilitychange", play);
@@ -76,6 +81,7 @@ export default function LoopVideo({
       removeEventListener("touchstart", play);
       document.removeEventListener("visibilitychange", play);
       v.pause();
+      setCovered(false); // the page is put away: have the still there when it comes back, until the video moves again
     };
   }, [near]);
 
@@ -83,7 +89,7 @@ export default function LoopVideo({
     <>
       {poster && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img ref={still} src={poster} alt="" loading={eager ? "eager" : "lazy"} decoding={eager ? "sync" : "async"} draggable={false} style={fill} />
+        <img ref={still} src={poster} alt="" loading={eager ? "eager" : "lazy"} decoding={eager ? "sync" : "async"} draggable={false} style={{ ...fill, ...stillStyle(covered) }} />
       )}
       <video
         ref={ref}

@@ -78,7 +78,7 @@ export default function PageSwipe({ children, heroes }: { children: ReactNode; h
     };
     const started = performance.now();
     const poll = window.setInterval(() => {
-      const room = document.querySelector(".fc-pre") && !document.querySelector(".fc-built");
+      const room = window.scrollY < 40 && document.querySelector(".fc-pre") && !document.querySelector(".fc-built");
       if (document.readyState !== "complete" || (room && performance.now() - started < 8000)) return;
       clearInterval(poll);
       idle = window.setTimeout(load, 300);

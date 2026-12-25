@@ -740,6 +740,9 @@ const CTL_KEYS=['designer','baker','rider','photo','relax'];
 const PIN={designer:[-.08,1.62,-2.0],baker:[-2.5,1.5,-1.95],rider:[-3.0,1.38,.35],photo:[2.5,2.36,-2.3],relax:[2.8,1.2,.8]};
 const LOADER='<svg viewBox="0 -14 132 92" aria-hidden="true"><path d="M66 74 L128 44 L66 14 L4 44 Z M4 44 V20 L66 -10 L128 20 V44 M66 14 V-10"/></svg><span></span>';
 
+/* while the visitor is looking at something further down, the room is built in smaller steps with pauses in between */
+const away=el=>el.getBoundingClientRect().bottom<innerHeight*.35,turnMs=el=>away(el)?5:8,gapMs=el=>away(el)?6:0;
+
 /* ---------- the live scene ---------- */
 function*start(stage,opts){
   const wrap=stage.querySelector('.scene'),canvas=wrap.querySelector('canvas'),bubble=wrap.querySelector('.bubble'),subEl=stage.querySelector('.sub'),copyEl=stage.querySelector('.copy'),loadEl=stage.querySelector('.fc-load');
@@ -1197,11 +1200,11 @@ function*start(stage,opts){
         try{while(k<todo.length&&performance.now()-t0<8){const o=todo[k++];scene.traverse=function(cb){cb(o)};renderer.compile(scene,cam);delete scene.traverse}
           for(const p of renderer.info.programs){const u=p.getUniforms();if(!u.seq.length&&!late.includes(u))late.push(u)}}
         finally{delete scene.traverse;delete gl.getProgramParameter;renderer.debug.checkShaderErrors=check}
-        k<todo.length?setTimeout(some,0):wait(performance.now())};some()};
-    let i=0;const step=()=>{if(dead)return;const t0=performance.now();
-      try{while(i<jobs.length&&performance.now()-t0<8)jobs[i++]()}
+        k<todo.length?setTimeout(some,gapMs(stage)):wait(performance.now())};some()};
+    let i=0;const step=()=>{if(dead)return;const t0=performance.now(),ms=turnMs(stage);
+      try{while(i<jobs.length&&performance.now()-t0<ms)jobs[i++]()}
       catch(e){i=jobs.length}
-      if(i<jobs.length)setTimeout(step,0);else{rt.dispose();scene.traverse(o=>{if(o.isLight)o.layers.disable(30)});intro.items.forEach((it,k)=>it.o.visible=shown[k]);av.g.visible=avShown;shb.visible=shShown;renderer.shadowMap.needsUpdate=true;setTimeout(reveal,0)}};
+      if(i<jobs.length)setTimeout(step,gapMs(stage));else{rt.dispose();scene.traverse(o=>{if(o.isLight)o.layers.disable(30)});intro.items.forEach((it,k)=>it.o.visible=shown[k]);av.g.visible=avShown;shb.visible=shShown;renderer.shadowMap.needsUpdate=true;setTimeout(reveal,0)}};
     shaders(step)})();
   window.__scene={st,pos,update,render,goTo,setFit,cam,cfg,nav,size,av,intro,hands,screen,renderer};
   return {setNight(v){NIGHT.on=!!v},
@@ -1230,8 +1233,8 @@ function mount(root,opts){opts=opts||{};if(root._fcMount){try{root._fcMount.dest
   /* the room is put together in short turns of a few milliseconds, so the page never stands still for it */
   let begun=false;const kick=()=>{if(dead||begun)return;begun=true;const job=start(root,opts);
     const turn=()=>{if(dead){if(opts.drop)opts.drop();return}
-      try{const t0=performance.now();let r;do r=job.next();while(!r.done&&performance.now()-t0<8);
-        if(!r.done)return void setTimeout(turn,0);api=r.value;root._fcApi=api;applyTheme()}
+      try{const t0=performance.now(),ms=turnMs(root);let r;do r=job.next();while(!r.done&&performance.now()-t0<ms);
+        if(!r.done)return void setTimeout(turn,gapMs(root));api=r.value;root._fcApi=api;applyTheme()}
       catch(err){console.error(err);const l=q('.fc-load span');if(l)l.textContent='This scene needs WebGL, which is not available here.'}};turn()};
   const sized=()=>{const r=root.getBoundingClientRect();return r.width>0&&r.height>0};const tryKick=()=>{if(sized())kick()};
   requestAnimationFrame(()=>requestAnimationFrame(tryKick));setTimeout(tryKick,150);const kro=new ResizeObserver(tryKick);kro.observe(root);

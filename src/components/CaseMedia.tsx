@@ -6,7 +6,7 @@ import type { Media } from "@/content/cases";
 import styles from "./CaseMedia.module.css";
 import { optimized } from "@/lib/img";
 import { afterTurn } from "@/lib/pageNav";
-import { afterStill, onFirstFrame } from "@/lib/video";
+import { afterFirstView, afterStill, onFirstFrame, stillStyle } from "@/lib/video";
 
 /* tile widths as laid out: 24px page margins on phones, 40px up to 1104px, then a 1024px column */
 const WIDE = "(max-width: 479.98px) calc(100vw - 48px), (max-width: 1103.98px) calc(100vw - 80px), 1024px";
@@ -18,50 +18,27 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
   const still = useRef<HTMLImageElement>(null);
   const [near, setNear] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [covered, setCovered] = useState(false);
 
-  /* videos only start downloading once the page (and the 3D scene) has loaded and the browser is idle,
-     and only when the tile is about to scroll into view (300px ahead), so they never compete with the first view */
+  /* a video starts downloading when its tile is about to scroll into view (300px ahead) and its still is there;
+     before the visitor scrolls, it lets the page and the 3D room load first */
   useEffect(() => {
     const v = ref.current?.parentElement;
     if (!v) return;
-    let io: IntersectionObserver | null = null;
-    let idle = 0;
     let stop = () => {};
-    const watch = () => {
-      io = new IntersectionObserver(
-        (es) => {
-          if (es.some((e) => e.isIntersecting)) {
-            stop = afterStill(still.current, () => setNear(true));
-            io?.disconnect();
-          }
-        },
-        { rootMargin: "300px 0px" },
-      );
-      io.observe(v);
-    };
-    let poll = 0;
-    let cap = 0;
-    const whenIdle = () => {
-      clearInterval(poll);
-      clearTimeout(cap);
-      idle = typeof requestIdleCallback === "function" ? requestIdleCallback(watch, { timeout: 1500 }) : setTimeout(watch, 300) as unknown as number;
-    };
-    /* on Home, also wait for the 3D room to finish building (it marks itself fc-built), at most 6s */
-    const afterLoad = () => {
-      if (!document.querySelector(".fc-pre") || document.querySelector(".fc-built")) return whenIdle();
-      poll = window.setInterval(() => document.querySelector(".fc-built") && whenIdle(), 250);
-      cap = window.setTimeout(whenIdle, 6000);
-    };
-    if (document.readyState === "complete") afterLoad();
-    else addEventListener("load", afterLoad, { once: true });
+    const io = new IntersectionObserver(
+      (es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        stop = afterStill(still.current, () => setNear(true));
+      },
+      { rootMargin: "300px 0px" },
+    );
+    const cancel = afterFirstView(() => io.observe(v));
     return () => {
-      removeEventListener("load", afterLoad);
-      clearInterval(poll);
-      clearTimeout(cap);
-      if (typeof cancelIdleCallback === "function") cancelIdleCallback(idle);
-      clearTimeout(idle);
+      cancel();
       stop();
-      io?.disconnect();
+      io.disconnect();
     };
   }, []);
 
@@ -84,7 +61,10 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
     );
     const onVis = () => (document.hidden ? v.pause() : tryPlay());
     io.observe(v);
-    const stop = onFirstFrame(v, () => setPlaying(true));
+    const stop = onFirstFrame(v, () => {
+      setPlaying(true);
+      setCovered(true);
+    });
     const onReady = () => afterTurn(tryPlay);
     v.addEventListener("canplay", onReady);
     addEventListener("touchstart", tryPlay, { passive: true });
@@ -93,6 +73,7 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
       io.disconnect();
       inView = false;
       stop();
+      setCovered(false); // back to the still while the page is put away
       v.removeEventListener("canplay", onReady);
       removeEventListener("touchstart", tryPlay);
       document.removeEventListener("visibilitychange", onVis);
@@ -102,7 +83,7 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
   return (
     <div className={styles.media}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {m.poster && <img ref={still} {...optimized(m.poster, sizes)} alt={alt} loading="lazy" decoding="async" className={styles.cover} />}
+      {m.poster && <img ref={still} {...optimized(m.poster, sizes)} alt={alt} loading="lazy" decoding="async" className={styles.cover} style={stillStyle(covered)} />}
       <video
         ref={ref}
         src={near ? m.src : undefined}
@@ -126,9 +107,16 @@ export default function CaseMedia({ name, slug, media }: { name: string; slug: s
      are about to scroll into view: Safari starts those late */
   useEffect(() => {
     const fetchAll = () => grid.current?.querySelectorAll("img").forEach((i) => (i.loading = "eager"));
+    const onScroll = () => window.scrollY > 40 && fetchAll();
     if (document.readyState === "complete") fetchAll();
-    else addEventListener("load", fetchAll, { once: true });
-    return () => removeEventListener("load", fetchAll);
+    else {
+      addEventListener("load", fetchAll, { once: true });
+      addEventListener("scroll", onScroll, { passive: true, once: true });
+    }
+    return () => {
+      removeEventListener("load", fetchAll);
+      removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (

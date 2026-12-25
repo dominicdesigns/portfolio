@@ -22,24 +22,45 @@ export function onFirstFrame(v: HTMLVideoElement, fn: () => void): () => void {
   };
 }
 
-/** Runs `fn` when the page has loaded and `img` (the still shown before the video) has arrived, so a video's megabytes
-    never hold up the pictures. */
-export function afterStill(img: HTMLImageElement | null, fn: () => void): () => void {
-  let off = false;
+/** Style of the still under a video. Once the video covers it, it is hidden (just after the video has faded in): a light
+    still would show as a thin line around a dark video. */
+export const stillStyle = (covered: boolean) => (covered ? ({ visibility: "hidden", transition: "visibility 0s 200ms" } as const) : undefined);
+
+/** Runs `fn` as soon as the visitor scrolls: they are on their way to the videos, so nothing should hold those up.
+    Otherwise once the page has loaded and, on Home, the 3D room is built (it marks itself fc-built; 6s at most). */
+export function afterFirstView(fn: () => void): () => void {
+  let poll = 0;
+  const stop = () => {
+    clearInterval(poll);
+    removeEventListener("scroll", onScroll);
+  };
   const go = () => {
-    if (!off) fn();
+    stop();
+    fn();
   };
-  const still = () => {
-    if (!img || img.complete) return go();
-    img.addEventListener("load", go, { once: true });
-    img.addEventListener("error", go, { once: true });
+  const onScroll = () => {
+    if (window.scrollY > 40) go();
   };
-  if (document.readyState === "complete") still();
-  else addEventListener("load", still, { once: true });
+  const started = performance.now();
+  const ready = () =>
+    document.readyState === "complete" &&
+    (!document.querySelector(".fc-pre") || !!document.querySelector(".fc-built") || performance.now() - started > 6000);
+  addEventListener("scroll", onScroll, { passive: true });
+  poll = window.setInterval(() => ready() && go(), 200);
+  if (window.scrollY > 40 || ready()) go();
+  return stop;
+}
+
+/** Runs `fn` when `img` (the still shown before the video) has arrived, so a video's megabytes never hold up its picture. */
+export function afterStill(img: HTMLImageElement | null, fn: () => void): () => void {
+  if (!img || img.complete) {
+    fn();
+    return () => {};
+  }
+  img.addEventListener("load", fn, { once: true });
+  img.addEventListener("error", fn, { once: true });
   return () => {
-    off = true;
-    removeEventListener("load", still);
-    img?.removeEventListener("load", go);
-    img?.removeEventListener("error", go);
+    img.removeEventListener("load", fn);
+    img.removeEventListener("error", fn);
   };
 }
