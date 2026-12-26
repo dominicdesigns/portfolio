@@ -82,7 +82,8 @@
   font-size: 13px;
   line-height: 18px;
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: 0.13px;
+  font-feature-settings: "blwf", "cv03", "cv04", "cv05", "cv06", "cv07", "cv08", "cv09", "cv10", "cv11", "cv12", "cv13", "salt", "ss01", "ss02", "ss03", "ss04", "ss07", "ss08"; /* as live */
   /* live uses Inter's text cut here, not the display cut the rest of the site inherits */
   font-variation-settings: normal;
   font-optical-sizing: none;
@@ -96,6 +97,10 @@
 
   .card:hover .media {
     filter: grayscale(1);
+  }
+
+  .card:hover .subtitle {
+    color: var(--ink);
   }
 
   .card:hover .button {
@@ -133,6 +138,7 @@
 
 .subtitle {
   margin: 0;
+  transition: color 0.25s ease;
   color: var(--muted);
   font-size: 16px;
   line-height: 24px;

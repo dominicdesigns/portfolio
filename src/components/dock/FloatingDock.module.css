@@ -115,7 +115,11 @@
   line-height: 18px;
   font-weight: 400;
   letter-spacing: 0.13px;
-  font-variation-settings: "opsz" 14;
+  /* live uses Inter's text cut here, like the Work cards' tooltip */
+  font-family: Inter, sans-serif;
+  font-feature-settings: "blwf", "cv03", "cv04", "cv05", "cv06", "cv07", "cv08", "cv09", "cv10", "cv11", "cv12", "cv13", "salt", "ss01", "ss02", "ss03", "ss04", "ss07", "ss08"; /* as live */
+  font-variation-settings: normal;
+  font-optical-sizing: none;
   white-space: nowrap;
 }
 

@@ -189,6 +189,8 @@ export default function ExperimentsPlayground({ columns = "two" }: { columns?: "
       <style
         dangerouslySetInnerHTML={{
           __html:
+            // the phone demo uses the system font: the site's Inter settings would squeeze it
+            ".xpx .phone{font-variation-settings:normal;text-rendering:auto}" +
             ".xpx .xpa{position:fixed;top:0;left:0;width:0;height:0;overflow:hidden}.xpx-grid:not([data-boot]):has(> .xpa:target)::after{content:'';position:fixed;inset:0;z-index:49;background:var(--bg,#0f0f0f)}",
         }}
       />
