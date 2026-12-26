@@ -177,6 +177,7 @@ export default function PersonalPhotos(props: Props) {
         if (Date.now() - swipedAt.current < 450) return
         if (open === null) return
         fromRef.current = measure(open)
+        setHidden(open) // the photo on screen flies back to its own spot
         scrollAtClose.current = window.scrollY
         scrollShift.set(0)
         setClosing(true)
@@ -188,8 +189,7 @@ export default function PersonalPhotos(props: Props) {
     const step = (d: number) => {
         if (open === null) return
         const j = (open + d + n) % n
-        setHidden(j)
-        setOpen(j)
+        setOpen(j) // the row behind stays as it was: the empty spot only moves on close
         resetZoom()
     }
 
@@ -266,13 +266,15 @@ export default function PersonalPhotos(props: Props) {
         openAt(i)
     }
 
-    const Label = (p: { i: number; light?: boolean; compact?: boolean }) => (
+    const label = (p: { i: number; light?: boolean; compact?: boolean }) => (
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, fontFamily: MONO, fontSize: p.compact ? 8.5 : 9.5, letterSpacing: "0.07em", textTransform: "uppercase", color: p.light ? "rgba(255,255,255,0.92)" : MUTED, lineHeight: 1, whiteSpace: "nowrap" }}>
             <span style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", textBox: "trim-both cap alphabetic" } as React.CSSProperties}>{photos[p.i].caption}</span>
             {numbers && <span style={{ display: "block", fontVariantNumeric: "tabular-nums", textBox: "trim-both cap alphabetic" } as React.CSSProperties}>{pad2(p.i + 1)}</span>}
         </div>
     )
-    const Media = (p: { i: number; size: number; style?: React.CSSProperties }) => (
+    // media and label are called as plain functions, not rendered as components: a component defined in here is a new one on every
+    // render, so React would rebuild all the photos (and they would blink) each time the viewer changes photo
+    const media = (p: { i: number; size: number; style?: React.CSSProperties }) => (
         <div ref={(el) => { imgRefs.current[p.i] = el }} style={{ position: "relative", overflow: "hidden", background: "rgb(236, 234, 230)", opacity: hidden === p.i ? 0 : 1, ...p.style }}>
             <img src={sizedSrc(photos[p.i].src, p.size)} alt={photos[p.i].caption} loading="lazy" decoding="async" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block", pointerEvents: "none" }} />
         </div>
@@ -305,8 +307,8 @@ export default function PersonalPhotos(props: Props) {
                             transition={SPRING}
                             style={{ ...resetBtn, position: "relative", zIndex: on ? 2 : 1, background: MAT, paddingTop: mat, paddingRight: mat, paddingLeft: mat, paddingBottom: 0, borderRadius: mat * 2, boxShadow: on ? SHADOW_UP : SHADOW, cursor: expand ? "zoom-in" : "default" }}
                         >
-                            <Media i={i} size={1024} style={{ aspectRatio: "4 / 5", borderRadius: imgRadius }} />
-                            <div style={{ padding: "8px 2px 8px" }}><Label i={i} compact={cw < 130} /></div>
+                            {media({ i, size: 1024, style: { aspectRatio: "4 / 5", borderRadius: imgRadius } })}
+                            <div style={{ padding: "8px 2px 8px" }}>{label({ i, compact: cw < 130 })}</div>
                         </Card>
                     )
                 })}
@@ -353,8 +355,8 @@ export default function PersonalPhotos(props: Props) {
                             transition={{ ...SPRING, delay: spread && !on ? Math.abs(k) * 0.02 : 0 }}
                             style={{ ...resetBtn, position: "absolute", left: "50%", top: "50%", width: cw, marginLeft: -cw / 2, marginTop: -cardH / 2, zIndex: on ? 20 : i + 1, background: MAT, paddingTop: mat, paddingRight: mat, paddingLeft: mat, paddingBottom: 0, borderRadius: 3, boxShadow: on ? SHADOW_UP : SHADOW, cursor: "zoom-in" }}
                         >
-                            <Media i={i} size={1024} style={{ width: imgW, height: imgH, borderRadius: 2 }} />
-                            <div style={{ height: 30, display: "flex", alignItems: "center", padding: "0 2px" }}><div style={{ width: "100%" }}><Label i={i} compact={cw < 150} /></div></div>
+                            {media({ i, size: 1024, style: { width: imgW, height: imgH, borderRadius: 2 } })}
+                            <div style={{ height: 30, display: "flex", alignItems: "center", padding: "0 2px" }}><div style={{ width: "100%" }}>{label({ i, compact: cw < 150 })}</div></div>
                         </motion.button>
                     )
                 })}
@@ -386,11 +388,11 @@ export default function PersonalPhotos(props: Props) {
                             onFocus={() => setHover(i)}
                             style={{ ...resetBtn, position: "relative", flexGrow: on ? 3.2 : 1, flexBasis: 0, minWidth: 0, padding: 0, background: "transparent", cursor: "zoom-in", transition: "flex-grow .65s cubic-bezier(.22,1,.36,1)" }}
                         >
-                            <Media i={i} size={1024} style={{ position: "absolute", inset: 0, borderRadius: imgRadius }} />
+                            {media({ i, size: 1024, style: { position: "absolute", inset: 0, borderRadius: imgRadius } })}
                             <div style={{ position: "absolute", inset: 0, borderRadius: imgRadius, pointerEvents: "none", background: "linear-gradient(to top, rgba(0,0,0,0.45), rgba(0,0,0,0) 45%)", opacity: on ? 1 : 0.35, transition: "opacity .5s ease" }} />
                             <div style={{ position: "absolute", left: 12, top: 12, fontFamily: MONO, fontSize: 9.5, letterSpacing: "0.07em", color: "rgba(255,255,255,0.92)", pointerEvents: "none" }}>{pad2(i + 1)}</div>
                             <div style={{ position: "absolute", left: 12, right: 12, bottom: 12, pointerEvents: "none", opacity: on ? 1 : 0, transform: on ? "none" : "translateY(6px)", transition: "opacity .4s ease, transform .5s cubic-bezier(.22,1,.36,1)" }}>
-                                <Label i={i} light />
+                                {label({ i, light: true })}
                             </div>
                         </button>
                     )
