@@ -25,8 +25,8 @@ const BOTTOM_GAP = 24;
 // once hidden at the bottom it takes a clearer scroll up to bring it back, so it never flips back and forth on the
 // edge (an iPhone's bars sliding in and out move that edge by themselves)
 const BOTTOM_BACK = 72;
-// where each icon sits in the dock: 6px padding, 52px icons, 2px gaps (FloatingDock.module.css)
-const centre = (i: number) => 6 + 26 + i * 54;
+// the icons in the dock: 6px padding, 52px wide, 2px gaps (FloatingDock.module.css)
+const STEP = 54;
 
 // once revealed, it stays revealed when moving between pages in the same visit
 let revealedThisVisit = false;
@@ -100,17 +100,19 @@ export default function FloatingDock() {
   );
 }
 
-/** The icons, with one button shape behind the current one and one label above them; both glide from icon to icon. */
+/** The icons, with one button shape behind the current one, one hover shade and one label.
+    Each glides from icon to icon; nothing fades out and in on the way, which would show as flashes. */
 function Dock({ pathname }: { pathname: string }) {
   const labels = useRef<(HTMLSpanElement | null)[]>([]);
-  const [tip, setTip] = useState({ i: 0, width: 0, on: false, glide: false });
+  const [tip, setTip] = useState({ i: 0, width: 0, from: 0, on: false, glide: false });
 
   const tipEl = useRef<HTMLSpanElement>(null);
 
   // the first icon reached shows the label in place; from there, while it can still be seen, it glides
   const show = (i: number) => {
     const glide = !!tipEl.current && +getComputedStyle(tipEl.current).opacity > 0.02;
-    setTip({ i, width: labels.current[i]?.offsetWidth ?? 0, on: true, glide });
+    const word = labels.current[i];
+    setTip({ i, width: word?.offsetWidth ?? 0, from: word?.offsetLeft ?? 0, on: true, glide });
   };
   const here = ITEMS.findIndex((it) => !("external" in it) && (it.href === "/" ? pathname === "/" : pathname.startsWith(it.href)));
   const hide = () => setTip((t) => ({ ...t, on: false }));
@@ -123,8 +125,13 @@ function Dock({ pathname }: { pathname: string }) {
       onPointerLeave={hide}
       onBlur={hide}
     >
+      <span
+        className={styles.shade + (tip.on ? " " + styles.shadeOn : "") + (tip.glide ? " " + styles.glide : "")}
+        style={{ transform: `translateX(${tip.i * STEP}px)` }}
+        aria-hidden="true"
+      />
       {here >= 0 && (
-        <span className={styles.knob} style={{ transform: `translateX(${here * 54}px)` }} aria-hidden="true" />
+        <span className={styles.knob} style={{ transform: `translateX(${here * STEP}px)` }} aria-hidden="true" />
       )}
       {ITEMS.map((it, i) => {
         const current = i === here;
@@ -149,20 +156,22 @@ function Dock({ pathname }: { pathname: string }) {
       <span
         ref={tipEl}
         className={styles.tip + (tip.on ? " " + styles.tipOn : "") + (tip.glide ? " " + styles.glide : "")}
-        style={{ transform: `translateX(${centre(tip.i)}px) translateX(-50%)`, width: tip.width }}
+        style={{ transform: `translateX(${6 + 26 + tip.i * STEP - tip.width / 2}px)`, width: tip.width }}
         aria-hidden="true"
       >
-        {ITEMS.map((it, i) => (
-          <span
-            key={it.href}
-            ref={(el) => {
-              labels.current[i] = el;
-            }}
-            className={styles.word + " " + (i === tip.i ? styles.wordOn : i < tip.i ? styles.before : styles.after)}
-          >
-            {it.label}
-          </span>
-        ))}
+        <span className={styles.words} style={{ transform: `translateX(${-tip.from}px)` }}>
+          {ITEMS.map((it, i) => (
+            <span
+              key={it.href}
+              ref={(el) => {
+                labels.current[i] = el;
+              }}
+              className={styles.word}
+            >
+              {it.label}
+            </span>
+          ))}
+        </span>
       </span>
     </nav>
   );

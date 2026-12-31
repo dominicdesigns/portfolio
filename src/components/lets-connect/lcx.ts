@@ -51,7 +51,7 @@ reset()
    Interrupting reverses the running motion instead of jumping. */
 const E={out:'cubic-bezier(.22,1,.36,1)',inout:'cubic-bezier(.65,0,.35,1)'}
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
-let pst='closed',panims=[],hubY=0,warm=0
+let pst='closed',panims=[],hubY=0,warm=0,lockY=0,lockTill=0
 // The Kit card's own timing and curves (components/about/WorkflowKit): a soft lift-off, a quick unfold and a long, gentle
 // settle in 760ms. The card grows out of the button's centre, fading in as it leaves it.
 const FROM='scale(.4)',CLOSE=420,FOLD='cubic-bezier(.4,0,.4,1)'
@@ -63,6 +63,7 @@ function pClosed(){pst='closed';pop.classList.remove('open') // hidden first: iO
   panims.forEach(a=>a.cancel());panims=[];swAll.forEach(o=>cancelAnimationFrame(o.raf));swAll=[]}
 const open=()=>{
   if(pst==='open'||pst==='opening')return
+  if(pst==='closed')lockY=scrollY
   cta.setAttribute('aria-expanded','true');place()
   if(pst==='closing'&&panims.length){panims.forEach(a=>a.reverse());pst='opening';panims[0].onfinish=pdone;return}
   reset();render();pop.scrollTop=hubY=0;pop.classList.add('open');pst='opening';pop.focus({preventScroll:true})
@@ -77,7 +78,7 @@ const grow=()=>{
   pop.style.opacity='';panims[0].onfinish=pdone}
 const close=()=>{
   if(pst==='closed'||pst==='closing')return
-  cta.setAttribute('aria-expanded','false');cta.focus({preventScroll:true})
+  cta.setAttribute('aria-expanded','false');lockTill=kb?performance.now()+700:0;cta.focus({preventScroll:true});holdPage()
   if(warm){cancelAnimationFrame(warm);warm=0;pClosed();pop.style.opacity='';return}
   if(pst==='opening'&&panims.length){panims.forEach(a=>a.reverse());pst='closing';panims[0].onfinish=pdone;return}
   pst='closing'
@@ -362,7 +363,8 @@ function renderHub(anim){
   bindForm(renderHub)
   fitIll()
   pT0=performance.now();playMount()
-  if(anim&&t&&!st.sent)setTimeout(()=>pop.querySelector('#ff [name=name]')?.focus({preventScroll:true}),250)
+  // not on touch screens: the form is seen whole first, and the keyboard comes when a field is tapped
+  if(anim&&t&&!st.sent&&!TOUCH())setTimeout(()=>pop.querySelector('#ff [name=name]')?.focus({preventScroll:true}),250)
 }
 
 /* ---------- pendulum: badge (and tags) swing like a hanging card; drag to throw ---------- */
@@ -426,7 +428,23 @@ pop.setAttribute('data-lenis-prevent','');pop.tabIndex=-1
 on(pop,'wheel',e=>{e.stopPropagation();const max=pop.scrollHeight-pop.clientHeight,t=pop.scrollTop,dy=e.deltaY
   if(e.ctrlKey)return
   if(max<=1||(dy<0&&t<=0)||(dy>0&&t>=max-1))e.preventDefault()},{passive:false})
-on(pop,'touchmove',e=>{e.stopPropagation();if(pop.scrollHeight-pop.clientHeight<=1)e.preventDefault()},{passive:false})
+let ty=0,moved=false
+on(pop,'touchstart',e=>{ty=e.touches[0].clientY;moved=false},{passive:true})
+on(pop,'touchmove',e=>{e.stopPropagation();const y=e.touches[0].clientY,dy=ty-y,max=pop.scrollHeight-pop.clientHeight,t=pop.scrollTop;ty=y;moved=true
+  if(e.touches.length<2&&e.cancelable&&(max<=1||(dy<0&&t<=0)||(dy>0&&t>=max-1)))e.preventDefault()},{passive:false})
+/* On touch screens Safari scrolls the page to bring a focused field above the keyboard, although the card already takes
+   care of that: the page slid away behind it, and closing then folded into a button that was no longer there.
+   Safari looks at where the field is at the moment it gets focus, so for that moment (never painted) it is moved to the
+   top, and Safari sees nothing to scroll to. Should the page move anyway, it is put straight back. */
+const TOUCH=()=>matchMedia('(pointer: coarse)').matches
+const isField=f=>!!f&&/^(INPUT|TEXTAREA)$/.test(f.tagName)
+const park=f=>{f.style.transform='translateY(-2000px)';requestAnimationFrame(()=>{f.style.transform=''})}
+on(pop,'touchend',e=>{const f=e.target;if(moved||!isField(f)||f===document.activeElement||!TOUCH())return
+  e.preventDefault();park(f);f.focus({preventScroll:true})},{passive:false})
+on(pop,'focusin',e=>{if(isField(e.target)&&TOUCH())park(e.target)})
+function holdPage(){if(TOUCH()&&Math.abs(scrollY-lockY)>1)scrollTo({top:lockY,behavior:'instant'})}
+on(window,'scroll',()=>{if(pst!=='closed'||performance.now()<lockTill)holdPage()},{passive:true})
+on(window,'touchstart',()=>{if(pst==='closed')lockTill=0},{passive:true})
 /* while the popup is open the page behind stays still: wheel, trackpad, touch and scroll keys outside the popup do
    nothing (caught before the site's smooth scroll sees them); pinch-zoom and typing are left alone */
 const SK=new Set([' ','PageDown','PageUp','ArrowDown','ArrowUp','Home','End'])

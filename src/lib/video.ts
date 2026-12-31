@@ -15,7 +15,9 @@ export function onFirstFrame(v: HTMLVideoElement, fn: () => void): () => void {
     };
   }
   const onTime = () => {
-    if (v.currentTime > 0) go();
+    if (v.currentTime <= 0) return;
+    v.removeEventListener("timeupdate", onTime);
+    go();
   };
   v.addEventListener("timeupdate", onTime);
   return () => {
@@ -27,6 +29,76 @@ export function onFirstFrame(v: HTMLVideoElement, fn: () => void): () => void {
 /** Style of the still under a video. Once the video has been playing for a second it is hidden: a light still would show at
     the rounded corners of a dark video. Not sooner, as an iPhone can take a moment to really paint the video. */
 export const stillStyle = (covered: boolean) => (covered ? ({ visibility: "hidden", transition: "visibility 0s 1000ms" } as const) : undefined);
+
+/** Plays a looping video while its tile is on screen, and tells `show` when it can be shown instead of its still.
+    An iPhone throws away the frames of a video that has scrolled far off, and takes a second or two to get them back:
+    the video is black until then. So once it is more than half a screen away its still takes over again, and the video
+    returns, from its start (the same picture), only when it is really playing. Returns the clean-up. */
+export function playInView(v: HTMLVideoElement, threshold: number, show: (on: boolean) => void): () => void {
+  let inView = false;
+  let away = false;
+  let shown = false;
+  let cancel: (() => void) | null = null;
+
+  const still = () => {
+    cancel?.();
+    cancel = null;
+    if (!shown) return;
+    shown = false;
+    show(false);
+  };
+  const play = () => {
+    if (away || !inView || document.hidden) return;
+    if (!shown && !cancel)
+      // the second frame: the first can be one it still had from before
+      cancel = onFirstFrame(v, () => {
+        cancel = onFirstFrame(v, () => {
+          cancel = null;
+          shown = true;
+          show(true);
+        });
+      });
+    if (v.paused) v.play().catch(() => {});
+  };
+  const near = new IntersectionObserver(
+    ([e]) => {
+      inView = e.isIntersecting;
+      if (inView) afterTurn(play);
+      else v.pause();
+    },
+    { threshold },
+  );
+  const far = new IntersectionObserver(
+    ([e]) => {
+      if (e.isIntersecting || away) return;
+      v.pause();
+      still();
+      rewind(v);
+    },
+    { rootMargin: "50% 0px" },
+  );
+  const onReady = () => afterTurn(play);
+  const onVisible = () => (document.hidden ? v.pause() : play());
+  v.muted = true;
+  near.observe(v);
+  far.observe(v);
+  v.addEventListener("canplay", onReady);
+  /* Low Power Mode on iPhone blocks autoplay: the first touch starts it */
+  addEventListener("touchstart", play, { passive: true });
+  document.addEventListener("visibilitychange", onVisible);
+  return () => {
+    away = true;
+    near.disconnect();
+    far.disconnect();
+    v.removeEventListener("canplay", onReady);
+    removeEventListener("touchstart", play);
+    document.removeEventListener("visibilitychange", onVisible);
+    v.pause();
+    // the page is put away: it comes back with the still, and the video plays from its start once the page has landed
+    still();
+    rewind(v);
+  };
+}
 
 /** Runs `fn` as soon as the visitor scrolls: they are on their way to the videos, so nothing should hold those up.
     Otherwise once the page has loaded and, on Home, the 3D room is built (it marks itself fc-built; 6s at most). */

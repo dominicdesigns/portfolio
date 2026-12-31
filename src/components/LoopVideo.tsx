@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { afterFirstView, afterStill, onFirstFrame, rewind, stillStyle } from "@/lib/video";
+import { afterFirstView, afterStill, playInView, stillStyle } from "@/lib/video";
 import { afterTurn } from "@/lib/pageNav";
 
 /* 1px past every edge: the frame's height is rarely a whole number of pixels, which left a thin line of its background */
@@ -29,7 +29,6 @@ export default function LoopVideo({
   const still = useRef<HTMLImageElement>(null);
   const [near, setNear] = useState(false);
   const [showing, setShowing] = useState(false);
-  const [covered, setCovered] = useState(false);
 
   useEffect(() => {
     const v = ref.current;
@@ -54,52 +53,14 @@ export default function LoopVideo({
   useEffect(() => {
     const v = ref.current;
     if (!v || !near) return;
-    v.muted = true;
-    let inView = false;
-    const play = () => {
-      if (inView && !document.hidden && v.paused) v.play().catch(() => {});
-    };
-    const io = new IntersectionObserver(
-      ([e]) => {
-        inView = e.isIntersecting;
-        if (inView) afterTurn(play);
-        else v.pause();
-      },
-      { threshold: 0.15 },
-    );
-    io.observe(v);
-    let stop = () => {};
-    let away = false;
-    afterTurn(() => {
-      if (away) return;
-      stop = onFirstFrame(v, () => {
-        setShowing(true);
-        setCovered(true);
-      });
-    });
-    /* Low Power Mode on iPhone blocks autoplay: the first touch starts it */
-    addEventListener("touchstart", play, { passive: true });
-    document.addEventListener("visibilitychange", play);
-    return () => {
-      inView = false;
-      away = true;
-      io.disconnect();
-      stop();
-      removeEventListener("touchstart", play);
-      document.removeEventListener("visibilitychange", play);
-      v.pause();
-      // the page is put away: it comes back with the still, and the video plays from its start once the page has landed
-      setCovered(false);
-      setShowing(false);
-      rewind(v);
-    };
+    return playInView(v, 0.15, setShowing);
   }, [near]);
 
   return (
     <>
       {poster && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img ref={still} src={poster} alt="" loading={eager ? "eager" : "lazy"} decoding={eager ? "sync" : "async"} draggable={false} style={{ ...fill, ...stillStyle(covered) }} />
+        <img ref={still} src={poster} alt="" loading={eager ? "eager" : "lazy"} decoding={eager ? "sync" : "async"} draggable={false} style={{ ...fill, ...stillStyle(showing) }} />
       )}
       <video
         ref={ref}
@@ -111,7 +72,7 @@ export default function LoopVideo({
         preload="auto"
         aria-label={label}
         aria-hidden={label ? undefined : true}
-        style={{ ...fill, opacity: showing || !poster ? 1 : 0 }}
+        style={{ ...fill, opacity: showing ? 1 : 0 }}
       />
     </>
   );

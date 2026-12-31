@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { optimized, largest } from "@/lib/img";
+import { onFirstFrame } from "@/lib/video";
 import { useNear } from "./InlineVideo";
 
 const BACKDROP = "rgba(12, 12, 12, 0.95)";
@@ -117,6 +118,18 @@ export default function ExpandMedia({
       { threshold: 0.15 },
     );
     io.observe(v);
+    // an iPhone drops the frames of a video far off screen and shows it black until they are back: from half a screen
+    // away it is see-through (its box shows) until it is really playing again
+    let cancel = () => {};
+    const far = new IntersectionObserver(
+      ([e]) => {
+        cancel();
+        if (!e.isIntersecting) v.style.opacity = "0";
+        else cancel = onFirstFrame(v, () => (v.style.opacity = ""));
+      },
+      { rootMargin: "50% 0px" },
+    );
+    far.observe(v);
     const nudge = () => {
       if (v.paused) play();
     };
@@ -125,6 +138,9 @@ export default function ExpandMedia({
     document.addEventListener("visibilitychange", nudge);
     return () => {
       io.disconnect();
+      far.disconnect();
+      cancel();
+      v.style.opacity = "";
       window.removeEventListener("touchstart", nudge);
       window.removeEventListener("scroll", nudge);
       document.removeEventListener("visibilitychange", nudge);

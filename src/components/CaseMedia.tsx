@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import type { Media } from "@/content/cases";
 import styles from "./CaseMedia.module.css";
 import { optimized } from "@/lib/img";
-import { afterTurn } from "@/lib/pageNav";
-import { afterFirstView, afterStill, onFirstFrame, rewind, stillStyle } from "@/lib/video";
+import { steadyImages } from "@/lib/pageNav";
+import { afterFirstView, afterStill, playInView, stillStyle } from "@/lib/video";
 
 /* tile widths as laid out: 24px page margins on phones, 40px up to 1104px, then a 1024px column */
 const WIDE = "(max-width: 479.98px) calc(100vw - 48px), (max-width: 1103.98px) calc(100vw - 80px), 1024px";
@@ -18,7 +18,6 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
   const still = useRef<HTMLImageElement>(null);
   const [near, setNear] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [covered, setCovered] = useState(false);
 
   /* a video starts downloading when its tile is about to scroll into view (300px ahead) and its still is there;
      before the visitor scrolls, it lets the page and the 3D room load first */
@@ -45,55 +44,13 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
   useEffect(() => {
     const v = ref.current;
     if (!v || !near) return;
-    v.muted = true;
-    v.playsInline = true;
-    let inView = false;
-    const tryPlay = () => {
-      if (inView && !document.hidden && v.paused) v.play().catch(() => {});
-    };
-    const io = new IntersectionObserver(
-      ([e]) => {
-        inView = e.isIntersecting;
-        if (inView) afterTurn(tryPlay);
-        else v.pause();
-      },
-      { threshold: 0.2 },
-    );
-    const onVis = () => (document.hidden ? v.pause() : tryPlay());
-    io.observe(v);
-    let stop = () => {};
-    let away = false;
-    afterTurn(() => {
-      if (away) return;
-      stop = onFirstFrame(v, () => {
-        setPlaying(true);
-        setCovered(true);
-      });
-    });
-    const onReady = () => afterTurn(tryPlay);
-    v.addEventListener("canplay", onReady);
-    addEventListener("touchstart", tryPlay, { passive: true });
-    document.addEventListener("visibilitychange", onVis);
-    return () => {
-      io.disconnect();
-      inView = false;
-      away = true;
-      stop();
-      v.pause();
-      // the page is put away: it comes back with the still, and the video plays from its start once the page has landed
-      setCovered(false);
-      setPlaying(false);
-      rewind(v);
-      v.removeEventListener("canplay", onReady);
-      removeEventListener("touchstart", tryPlay);
-      document.removeEventListener("visibilitychange", onVis);
-    };
+    return playInView(v, 0.2, setPlaying);
   }, [near]);
 
   return (
     <div className={styles.media}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {m.poster && <img ref={still} {...optimized(m.poster, sizes)} alt={alt} loading="lazy" decoding="async" className={styles.cover} style={stillStyle(covered)} />}
+      {m.poster && <img ref={still} {...optimized(m.poster, sizes)} alt={alt} loading="lazy" decoding="async" className={styles.cover} style={stillStyle(playing)} />}
       <video
         ref={ref}
         src={near ? m.src : undefined}
@@ -127,6 +84,16 @@ export default function CaseMedia({ name, slug, media }: { name: string; slug: s
       removeEventListener("load", fetchAll);
       removeEventListener("scroll", onScroll);
     };
+  }, []);
+
+  /* an iPhone also throws away unpacked pictures that are far off: have them drawn together with their tile on the way
+     back, not a moment later */
+  useEffect(() => {
+    const el = grid.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => !e.isIntersecting && steadyImages(), { rootMargin: "50% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   return (
