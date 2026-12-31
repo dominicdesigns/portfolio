@@ -50,7 +50,7 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
   return (
     <div className={styles.media}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {m.poster && <img ref={still} {...optimized(m.poster, sizes)} alt={alt} loading="lazy" decoding="async" className={styles.cover} style={stillStyle(playing)} />}
+      {m.poster && <img ref={still} {...optimized(m.poster, sizes)} alt={alt} loading="lazy" decoding="sync" className={styles.cover} style={stillStyle(playing)} />}
       <video
         ref={ref}
         src={near ? m.src : undefined}
@@ -113,7 +113,7 @@ export default function CaseMedia({ name, slug, media }: { name: string; slug: s
               <Video m={m} alt={alt} sizes={i === 0 ? WIDE : HALF} />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img {...optimized(m.src, i === 0 ? WIDE : HALF)} alt={alt} loading="lazy" decoding="async" className={`${styles.media} ${styles.contain}`} />
+              <img {...optimized(m.src, i === 0 ? WIDE : HALF)} alt={alt} loading="lazy" decoding="sync" className={`${styles.media} ${styles.contain}`} />
             )}
             {video && <i className={styles.live} title="Animated" />}
             <span className={styles.label}>{m.label}</span>

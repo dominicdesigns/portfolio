@@ -5,6 +5,24 @@
   gap: 8px;
 }
 
+/* Whole-pixel tiles: where a tile ended partway through a pixel, Safari left a thin light line of the video's
+   first frame along its edge. */
+@supports (width: round(down, 1cqw, 1px)) {
+  .grid {
+    container-type: inline-size;
+    grid-template-columns: round(down, calc((100% - 8px) / 2), 1px) 1fr;
+  }
+
+  .grid .tile {
+    aspect-ratio: auto;
+    height: round(calc((100cqw - 8px) * 0.375), 1px);
+  }
+
+  .grid .wide {
+    height: round(75cqw, 1px);
+  }
+}
+
 .tile {
   position: relative;
   display: block;
@@ -20,13 +38,13 @@
   grid-column: 1 / -1;
 }
 
-/* 1px past every edge: a tile's height is rarely a whole number of pixels, which left a thin line of its background */
+/* a little past every edge, so no light sliver of a video's own first or last pixels lingers there */
 .media {
   position: absolute;
-  inset: -1px;
-  width: calc(100% + 2px);
+  inset: -3px;
+  width: calc(100% + 6px);
   max-width: none;
-  height: calc(100% + 2px);
+  height: calc(100% + 6px);
   transition: transform 0.9s cubic-bezier(0.32, 0.72, 0, 1);
 }
 

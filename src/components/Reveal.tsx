@@ -19,7 +19,7 @@ export default function Reveal({
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || el.dataset.rise === "in") return; // already there: coming back to this page changes nothing
     const io = new IntersectionObserver(([e]) => {
       // blocks already scrolled past (coming back further down the page) are simply there
       if (!e.isIntersecting && e.boundingClientRect.bottom > 0) return;

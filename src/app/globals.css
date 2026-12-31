@@ -142,6 +142,13 @@ p {
 a {
   color: inherit;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent; /* iPhones flash a grey box over a tapped link, just before the page turns */
+}
+
+/* Set on a video's frame once the video is running (lib/video). The change makes Safari paint the frame again, which
+   clears a thin line of the video's first picture that it leaves along the edge. */
+[data-live]:not(:focus-visible) {
+  outline: 1px solid transparent;
 }
 
 img,

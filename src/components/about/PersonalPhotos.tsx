@@ -4,6 +4,7 @@
 import * as React from "react"
 import { useEffect, useLayoutEffect, useRef, useState, useMemo } from "react"
 import { createPortal } from "react-dom"
+import { useTap, controlsBottom } from "@/lib/tap"
 import { addPropertyControls, ControlType, RenderTarget } from "@/lib/framer-shim"
 import { motion, AnimatePresence, useMotionValue, animate as animateMV } from "framer-motion"
 
@@ -148,7 +149,7 @@ export default function PersonalPhotos(props: Props) {
         const vh = typeof window !== "undefined" ? window.innerHeight : 800
         const ar = 0.75 // same 3:4 frame for every photo so the viewer never changes size
         const maxW = vw * (vw < 600 ? 0.9 : 0.78)
-        const maxH = vh * (vw < 600 ? 0.68 : 0.76)
+        const maxH = vw < 600 ? Math.min(vh * 0.68, vh * 1.04 - 220) : vh * 0.76 // short phones: 16px clear of the arrows
         let ww = maxW
         let hh = ww / ar
         if (hh > maxH) {
@@ -192,6 +193,8 @@ export default function PersonalPhotos(props: Props) {
         setOpen(j) // the row behind stays as it was: the empty spot only moves on close
         resetZoom()
     }
+
+    const onTap = useTap()
 
     // keyboard, scroll lock, resize while the viewer is open
     useEffect(() => {
@@ -405,11 +408,11 @@ export default function PersonalPhotos(props: Props) {
     const roundBtn = (off: boolean): React.CSSProperties => ({ ...resetBtn, pointerEvents: off ? "none" : "auto", width: 38, height: 38, borderRadius: 999, background: MAT, border: "1px solid " + LINE, boxShadow: SHADOW, color: INK, cursor: "pointer", opacity: off ? 0.4 : 1, display: "flex", alignItems: "center", justifyContent: "center", transition: "opacity .2s ease" })
     const zoomBar = (
         <>
-            <button type="button" aria-label="Zoom out" disabled={zoom <= 1} onClick={() => zoomBy(-1)} style={roundBtn(zoom <= 1)}>
+            <button type="button" aria-label="Zoom out" disabled={zoom <= 1} {...onTap(() => zoomBy(-1))} style={roundBtn(zoom <= 1)}>
                 <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
             </button>
             <div aria-live="polite" style={{ minWidth: 56, textAlign: "center", fontFamily: MONO, fontSize: 12, letterSpacing: "0.08em", color: INK, fontVariantNumeric: "tabular-nums" }}>{Math.round(zoom * 100)}%</div>
-            <button type="button" aria-label="Zoom in" disabled={zoom >= ZOOMS[ZOOMS.length - 1]} onClick={() => zoomBy(1)} style={roundBtn(zoom >= ZOOMS[ZOOMS.length - 1])}>
+            <button type="button" aria-label="Zoom in" disabled={zoom >= ZOOMS[ZOOMS.length - 1]} {...onTap(() => zoomBy(1))} style={roundBtn(zoom >= ZOOMS[ZOOMS.length - 1])}>
                 <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 3v8M3 7h8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
             </button>
         </>
@@ -473,7 +476,7 @@ export default function PersonalPhotos(props: Props) {
                                   exit={{ opacity: 0, transition: { duration: 0.12 } }}
                                   style={{ position: "fixed", top: 20, left: 20 }}
                               >
-                                  <button ref={backRef} type="button" onClick={close} style={{ ...resetBtn, display: "flex", alignItems: "center", gap: 8, padding: "9px 14px", borderRadius: 999, background: MAT, border: "1px solid " + LINE, boxShadow: SHADOW, fontFamily: SANS, fontSize: 14, color: INK, cursor: "pointer" }}>
+                                  <button ref={backRef} type="button" {...onTap(close)} style={{ ...resetBtn, display: "flex", alignItems: "center", gap: 8, padding: "9px 14px", borderRadius: 999, background: MAT, border: "1px solid " + LINE, boxShadow: SHADOW, fontFamily: SANS, fontSize: 14, color: INK, cursor: "pointer" }}>
                                       <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 3 4.5 7l4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                                       Back
                                   </button>
@@ -482,11 +485,11 @@ export default function PersonalPhotos(props: Props) {
                                   initial={{ opacity: 0, y: 6 }}
                                   animate={{ opacity: 1, y: 0, transition: { delay: 0.38, duration: 0.4, ease: EASE } }}
                                   exit={{ opacity: 0, transition: { duration: 0.12 } }}
-                                  style={{ position: "fixed", left: 0, right: 0, bottom: 22, display: "flex", justifyContent: "center", alignItems: "center", gap: 14, pointerEvents: "none" }}
+                                  style={{ position: "fixed", left: 0, right: 0, bottom: controlsBottom(22), display: "flex", justifyContent: "center", alignItems: "center", gap: 14, pointerEvents: "none" }}
                               >
                                   {zoomMode ? zoomBar : (<>
                                   {n > 1 && (
-                                      <button type="button" aria-label="Previous photo" onClick={() => step(-1)} style={{ ...resetBtn, pointerEvents: "auto", width: 38, height: 38, borderRadius: 999, background: MAT, border: "1px solid " + LINE, boxShadow: SHADOW, color: INK, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                      <button type="button" aria-label="Previous photo" {...onTap(() => step(-1))} style={{ ...resetBtn, pointerEvents: "auto", width: 38, height: 38, borderRadius: 999, background: MAT, border: "1px solid " + LINE, boxShadow: SHADOW, color: INK, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
                                           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 3 4.5 7l4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                                       </button>
                                   )}
@@ -495,7 +498,7 @@ export default function PersonalPhotos(props: Props) {
                                       {"   " + photos[open].caption}
                                   </div>
                                   {n > 1 && (
-                                      <button type="button" aria-label="Next photo" onClick={() => step(1)} style={{ ...resetBtn, pointerEvents: "auto", width: 38, height: 38, borderRadius: 999, background: MAT, border: "1px solid " + LINE, boxShadow: SHADOW, color: INK, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                      <button type="button" aria-label="Next photo" {...onTap(() => step(1))} style={{ ...resetBtn, pointerEvents: "auto", width: 38, height: 38, borderRadius: 999, background: MAT, border: "1px solid " + LINE, boxShadow: SHADOW, color: INK, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
                                           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.5 3 9.5 7l-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                                       </button>
                                   )}

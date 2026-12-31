@@ -27,7 +27,7 @@ export default function ProjectCard({ c, media, priority }: { c: WorkCard; media
           // through the image optimizer, except the animated GIF which passes through as is
           <picture>
             {m.mobile && <source media="(max-width: 767.98px)" {...srcOnly(optimized(largest(m.mobile.src, m.mobile.srcSet), "calc(100vw - 48px)"))} />}
-            <img {...optimized(largest(m.src, m.srcSet), CARD)} alt="" loading="lazy" decoding="async" draggable={false} />
+            <img {...optimized(largest(m.src, m.srcSet), CARD)} alt="" loading="lazy" decoding="sync" draggable={false} />
           </picture>
         )}
         <span className={styles.button} aria-hidden="true">

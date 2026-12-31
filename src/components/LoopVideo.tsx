@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { afterFirstView, afterStill, playInView, stillStyle } from "@/lib/video";
 import { afterTurn } from "@/lib/pageNav";
 
-/* 1px past every edge: the frame's height is rarely a whole number of pixels, which left a thin line of its background */
-const fill: CSSProperties = { position: "absolute", inset: -1, display: "block", width: "calc(100% + 2px)", height: "calc(100% + 2px)", maxWidth: "none", objectFit: "cover" };
+/* a little past every edge, so no light sliver of a video's own first or last pixels lingers there */
+const fill: CSSProperties = { position: "absolute", inset: -3, display: "block", width: "calc(100% + 6px)", height: "calc(100% + 6px)", maxWidth: "none", objectFit: "cover" };
 
 /* A looping muted video over its still image. The still shows first and stays until the video has a frame to show.
    The video downloads after the page's pictures, only when it is near the screen, and plays only while on it.
@@ -60,7 +60,7 @@ export default function LoopVideo({
     <>
       {poster && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img ref={still} src={poster} alt="" loading={eager ? "eager" : "lazy"} decoding={eager ? "sync" : "async"} draggable={false} style={{ ...fill, ...stillStyle(showing) }} />
+        <img ref={still} src={poster} alt="" loading={eager ? "eager" : "lazy"} decoding="sync" draggable={false} style={{ ...fill, ...stillStyle(showing) }} />
       )}
       <video
         ref={ref}

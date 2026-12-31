@@ -39,8 +39,14 @@ export function playInView(v: HTMLVideoElement, threshold: number, show: (on: bo
   let away = false;
   let shown = false;
   let cancel: (() => void) | null = null;
+  let settle = 0;
+  /** the frame that cuts the video off at its rounded corners */
+  let frame = v.parentElement;
+  while (frame && getComputedStyle(frame).overflowX === "visible") frame = frame.parentElement;
 
   const still = () => {
+    clearTimeout(settle);
+    if (frame) delete frame.dataset.live;
     cancel?.();
     cancel = null;
     if (!shown) return;
@@ -56,6 +62,10 @@ export function playInView(v: HTMLVideoElement, threshold: number, show: (on: bo
           cancel = null;
           shown = true;
           show(true);
+          // once the still is hidden and the video alone is on screen (see [data-live] in globals.css)
+          settle = window.setTimeout(() => {
+            if (frame) frame.dataset.live = "";
+          }, 1300);
         });
       });
     if (v.paused) v.play().catch(() => {});

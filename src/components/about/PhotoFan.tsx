@@ -4,6 +4,7 @@
 import * as React from "react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
+import { useTap, controlsBottom } from "@/lib/tap"
 import { addPropertyControls, ControlType, RenderTarget } from "@/lib/framer-shim"
 import { motion, AnimatePresence, useMotionValue, animate as animateMV } from "framer-motion"
 
@@ -184,6 +185,7 @@ export default function PhotoFan(props: Props) {
         zoomRef.current = 1 // the exit animation brings zoom and pan back to 1 / 0 together with the flight
         setOpen(null)
     }
+    const onTap = useTap()
     useEffect(() => {
         if (open === null) return
         const onKey = (e: KeyboardEvent) => {
@@ -338,7 +340,7 @@ export default function PhotoFan(props: Props) {
                                       exit={{ opacity: 0, transition: { duration: 0.12 } }}
                                       style={{ position: "fixed", top: 24, right: 24 }}
                                   >
-                                      <button ref={closeRef} type="button" aria-label="Close" onClick={close} style={roundBtn(false)}>
+                                      <button ref={closeRef} type="button" aria-label="Close" {...onTap(close)} style={roundBtn(false)}>
                                           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
                                       </button>
                                   </motion.div>
@@ -346,13 +348,13 @@ export default function PhotoFan(props: Props) {
                                       initial={{ opacity: 0, y: 6 }}
                                       animate={{ opacity: 1, y: 0, transition: { delay: 0.38, duration: 0.4, ease: EASE } }}
                                       exit={{ opacity: 0, transition: { duration: 0.12 } }}
-                                      style={{ position: "fixed", left: 0, right: 0, bottom: 24, display: "flex", justifyContent: "center", alignItems: "center", gap: 16, pointerEvents: "none" }}
+                                      style={{ position: "fixed", left: 0, right: 0, bottom: controlsBottom(24), display: "flex", justifyContent: "center", alignItems: "center", gap: 16, pointerEvents: "none" }}
                                   >
-                                      <button type="button" aria-label="Zoom out" disabled={zoom <= 1} onClick={() => zoomBy(-1)} style={roundBtn(zoom <= 1)}>
+                                      <button type="button" aria-label="Zoom out" disabled={zoom <= 1} {...onTap(() => zoomBy(-1))} style={roundBtn(zoom <= 1)}>
                                           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
                                       </button>
                                       <div aria-live="polite" style={{ minWidth: 56, textAlign: "center", fontFamily: MONO, fontSize: 12, letterSpacing: "0.08em", color: INK, fontVariantNumeric: "tabular-nums" }}>{Math.round(zoom * 100)}%</div>
-                                      <button type="button" aria-label="Zoom in" disabled={zoom >= ZOOMS[ZOOMS.length - 1]} onClick={() => zoomBy(1)} style={roundBtn(zoom >= ZOOMS[ZOOMS.length - 1])}>
+                                      <button type="button" aria-label="Zoom in" disabled={zoom >= ZOOMS[ZOOMS.length - 1]} {...onTap(() => zoomBy(1))} style={roundBtn(zoom >= ZOOMS[ZOOMS.length - 1])}>
                                           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 3v8M3 7h8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
                                       </button>
                                   </motion.div>
