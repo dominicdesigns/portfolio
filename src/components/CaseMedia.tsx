@@ -6,7 +6,7 @@ import type { Media } from "@/content/cases";
 import styles from "./CaseMedia.module.css";
 import { optimized } from "@/lib/img";
 import { afterTurn } from "@/lib/pageNav";
-import { afterFirstView, afterStill, onFirstFrame, stillStyle } from "@/lib/video";
+import { afterFirstView, afterStill, onFirstFrame, rewind, stillStyle } from "@/lib/video";
 
 /* tile widths as laid out: 24px page margins on phones, 40px up to 1104px, then a 1024px column */
 const WIDE = "(max-width: 479.98px) calc(100vw - 48px), (max-width: 1103.98px) calc(100vw - 80px), 1024px";
@@ -61,9 +61,14 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
     );
     const onVis = () => (document.hidden ? v.pause() : tryPlay());
     io.observe(v);
-    const stop = onFirstFrame(v, () => {
-      setPlaying(true);
-      setCovered(true);
+    let stop = () => {};
+    let away = false;
+    afterTurn(() => {
+      if (away) return;
+      stop = onFirstFrame(v, () => {
+        setPlaying(true);
+        setCovered(true);
+      });
     });
     const onReady = () => afterTurn(tryPlay);
     v.addEventListener("canplay", onReady);
@@ -72,8 +77,13 @@ function Video({ m, alt, sizes }: { m: Media; alt: string; sizes: string }) {
     return () => {
       io.disconnect();
       inView = false;
+      away = true;
       stop();
-      setCovered(false); // back to the still while the page is put away
+      v.pause();
+      // the page is put away: it comes back with the still, and the video plays from its start once the page has landed
+      setCovered(false);
+      setPlaying(false);
+      rewind(v);
       v.removeEventListener("canplay", onReady);
       removeEventListener("touchstart", tryPlay);
       document.removeEventListener("visibilitychange", onVis);

@@ -1,3 +1,5 @@
+import { afterTurn } from "@/lib/pageNav";
+
 /** Calls `fn` once the video has a frame on screen. "playing" alone fires before that in Safari, which leaves an empty
     box for a moment; so the still image stays on top until then. */
 export function onFirstFrame(v: HTMLVideoElement, fn: () => void): () => void {
@@ -63,4 +65,12 @@ export function afterStill(img: HTMLImageElement | null, fn: () => void): () => 
     img.removeEventListener("load", fn);
     img.removeEventListener("error", fn);
   };
+}
+
+/** Puts a video back to its first frame, the same picture as its still, once no page is turning. For a page that is put
+    away: it comes back showing the stills, as Safari takes long to paint video frames into a page that slides in. */
+export function rewind(v: HTMLVideoElement) {
+  afterTurn(() => {
+    if (v.paused && v.currentTime > 0) v.currentTime = 0;
+  });
 }

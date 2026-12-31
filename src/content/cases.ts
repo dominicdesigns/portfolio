@@ -29,7 +29,7 @@ export const CASES: CaseStudy[] = [
     media: [
       { src: "/media/contovista-dashboard.mp4", poster: "/media/contovista-dashboard.webp", label: "Dashboard" },
       { src: "/media/contovista-analytics.mp4", poster: "/media/contovista-analytics.webp", label: "Analytics" },
-      { src: "/media/contovista-components.png", label: "Components" },
+      { src: "/media/contovista-components-display.png", label: "Components", background: "#f8faf9" },
     ],
   },
   {

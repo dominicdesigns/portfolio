@@ -22,6 +22,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  margin-top: -8px; /* 24px under the headline; the images keep 32px above the title */
 }
 
 .description {
@@ -113,5 +114,9 @@
 @media (max-width: 479.98px) {
   .case {
     gap: 24px;
+  }
+
+  .details {
+    margin-top: 0;
   }
 }

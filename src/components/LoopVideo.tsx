@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { afterFirstView, afterStill, onFirstFrame, stillStyle } from "@/lib/video";
+import { afterFirstView, afterStill, onFirstFrame, rewind, stillStyle } from "@/lib/video";
 import { afterTurn } from "@/lib/pageNav";
 
 const fill: CSSProperties = { position: "absolute", inset: 0, display: "block", width: "100%", height: "100%", objectFit: "cover" };
@@ -67,21 +67,30 @@ export default function LoopVideo({
       { threshold: 0.15 },
     );
     io.observe(v);
-    const stop = onFirstFrame(v, () => {
-      setShowing(true);
-      setCovered(true);
+    let stop = () => {};
+    let away = false;
+    afterTurn(() => {
+      if (away) return;
+      stop = onFirstFrame(v, () => {
+        setShowing(true);
+        setCovered(true);
+      });
     });
     /* Low Power Mode on iPhone blocks autoplay: the first touch starts it */
     addEventListener("touchstart", play, { passive: true });
     document.addEventListener("visibilitychange", play);
     return () => {
       inView = false;
+      away = true;
       io.disconnect();
       stop();
       removeEventListener("touchstart", play);
       document.removeEventListener("visibilitychange", play);
       v.pause();
-      setCovered(false); // the page is put away: have the still there when it comes back, until the video moves again
+      // the page is put away: it comes back with the still, and the video plays from its start once the page has landed
+      setCovered(false);
+      setShowing(false);
+      rewind(v);
     };
   }, [near]);
 

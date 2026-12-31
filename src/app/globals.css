@@ -363,15 +363,11 @@ html[data-swipe="forward"]::view-transition-old(root) {
 html[data-swipe="back"]::view-transition-old(root) {
   z-index: 1;
   box-shadow: var(--edge);
-  animation: page-over var(--turn);
-  animation-direction: reverse;
-  animation-timing-function: cubic-bezier(0.76, 0, 0.58, 0.9);
+  animation: page-off var(--turn);
 }
 
 html[data-swipe="back"]::view-transition-new(root) {
-  animation: page-under var(--turn);
-  animation-direction: reverse;
-  animation-timing-function: cubic-bezier(0.76, 0, 0.58, 0.9);
+  animation: page-back var(--turn);
 }
 
 /* the arriving case study's content: each part slides in with the page and rises into place, one after the other.
@@ -440,15 +436,44 @@ html[data-swipe="forward"]::view-transition-new(case-info) {
   }
 }
 
+/* Every step is written out, and Back has its own keyframes rather than these in reverse: Safari only hands an
+   animation to the graphics chip that way. Otherwise the slide stutters whenever the page is busy. */
 @keyframes page-over {
   from {
     transform: translateX(100%);
   }
+  to {
+    transform: translateX(0);
+  }
 }
 
 @keyframes page-under {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
   to {
     transform: translateX(-20%);
     opacity: var(--shade);
+  }
+}
+
+@keyframes page-off {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes page-back {
+  from {
+    transform: translateX(-20%);
+    opacity: var(--shade);
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
   }
 }
