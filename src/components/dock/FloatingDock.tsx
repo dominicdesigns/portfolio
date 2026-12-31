@@ -22,6 +22,11 @@ const ITEMS = [
 
 const REVEAL_AT = 60;
 const BOTTOM_GAP = 24;
+// once hidden at the bottom it takes a clearer scroll up to bring it back, so it never flips back and forth on the
+// edge (an iPhone's bars sliding in and out move that edge by themselves)
+const BOTTOM_BACK = 72;
+// where each icon sits in the dock: 6px padding, 52px icons, 2px gaps (FloatingDock.module.css)
+const centre = (i: number) => 6 + 26 + i * 54;
 
 // once revealed, it stays revealed when moving between pages in the same visit
 let revealedThisVisit = false;
@@ -37,18 +42,8 @@ export default function FloatingDock() {
   const off = CASE_PATHS.includes(pathname);
   // false on server and client alike on the first load, so hydration matches
   const [hidden, setHidden] = useState(true);
-  const [gone, setGone] = useState(true); // visibility:hidden once the exit has finished
   const hiddenRef = useRef(true);
   const revealedRef = useRef(false);
-
-  useEffect(() => {
-    if (!hidden) {
-      startTransition(() => setGone(false));
-      return;
-    }
-    const t = window.setTimeout(() => startTransition(() => setGone(true)), 320);
-    return () => window.clearTimeout(t);
-  }, [hidden]);
 
   useEffect(() => {
     if (off) return;
@@ -74,7 +69,7 @@ export default function FloatingDock() {
         revealedRef.current = true;
         revealedThisVisit = true;
       }
-      const nearBottom = scrollable && max - y <= BOTTOM_GAP;
+      const nearBottom = scrollable && max - y <= (revealedRef.current && hiddenRef.current ? BOTTOM_BACK : BOTTOM_GAP);
       const next = !revealedRef.current || nearBottom;
       if (next !== hiddenRef.current) {
         hiddenRef.current = next;
@@ -99,41 +94,76 @@ export default function FloatingDock() {
   if (off) return null;
 
   return (
-    <div
-      className={styles.wrap + (hidden ? " " + styles.hidden : "")}
-      style={{ visibility: gone ? "hidden" : "visible" }}
-      inert={hidden}
-    >
-      <nav className={styles.dock} aria-label="Site" data-floating-dock>
-        {ITEMS.map((it) => {
-          const current = !("external" in it) && (it.href === "/" ? pathname === "/" : pathname.startsWith(it.href));
-          const inner = (
-            <>
-              {current && <span className={styles.knob} aria-hidden="true" />}
-              <span className={styles.icon}>{it.icon}</span>
-              <span className={styles.label} aria-hidden="true">
-                <span>{it.label}</span>
-              </span>
-            </>
-          );
-          const cls = styles.item + (current ? " " + styles.current : "");
-          return "external" in it ? (
-            <a key={it.href} href={it.href} target="_blank" rel="noopener" className={cls} aria-label={it.label}>
-              {inner}
-            </a>
-          ) : (
-            <Link
-              key={it.href}
-              href={it.href}
-              className={cls}
-              aria-label={it.label}
-              aria-current={current ? "page" : undefined}
-            >
-              {inner}
-            </Link>
-          );
-        })}
-      </nav>
+    <div className={styles.wrap + (hidden ? " " + styles.hidden : "")} inert={hidden}>
+      <Dock pathname={pathname} />
     </div>
+  );
+}
+
+/** The icons, with one button shape behind the current one and one label above them; both glide from icon to icon. */
+function Dock({ pathname }: { pathname: string }) {
+  const labels = useRef<(HTMLSpanElement | null)[]>([]);
+  const [tip, setTip] = useState({ i: 0, width: 0, on: false, glide: false });
+
+  const tipEl = useRef<HTMLSpanElement>(null);
+
+  // the first icon reached shows the label in place; from there, while it can still be seen, it glides
+  const show = (i: number) => {
+    const glide = !!tipEl.current && +getComputedStyle(tipEl.current).opacity > 0.02;
+    setTip({ i, width: labels.current[i]?.offsetWidth ?? 0, on: true, glide });
+  };
+  const here = ITEMS.findIndex((it) => !("external" in it) && (it.href === "/" ? pathname === "/" : pathname.startsWith(it.href)));
+  const hide = () => setTip((t) => ({ ...t, on: false }));
+
+  return (
+    <nav
+      className={styles.dock}
+      aria-label="Site"
+      data-floating-dock
+      onPointerLeave={hide}
+      onBlur={hide}
+    >
+      {here >= 0 && (
+        <span className={styles.knob} style={{ transform: `translateX(${here * 54}px)` }} aria-hidden="true" />
+      )}
+      {ITEMS.map((it, i) => {
+        const current = i === here;
+        const inner = <span className={styles.icon}>{it.icon}</span>;
+        const props = {
+          href: it.href,
+          className: styles.item + (current ? " " + styles.current : ""),
+          "aria-label": it.label,
+          onPointerEnter: (e: React.PointerEvent) => e.pointerType === "mouse" && show(i),
+          onFocus: (e: React.FocusEvent) => e.currentTarget.matches(":focus-visible") && show(i),
+        };
+        return "external" in it ? (
+          <a key={it.href} {...props} target="_blank" rel="noopener">
+            {inner}
+          </a>
+        ) : (
+          <Link key={it.href} {...props} aria-current={current ? "page" : undefined}>
+            {inner}
+          </Link>
+        );
+      })}
+      <span
+        ref={tipEl}
+        className={styles.tip + (tip.on ? " " + styles.tipOn : "") + (tip.glide ? " " + styles.glide : "")}
+        style={{ transform: `translateX(${centre(tip.i)}px) translateX(-50%)`, width: tip.width }}
+        aria-hidden="true"
+      >
+        {ITEMS.map((it, i) => (
+          <span
+            key={it.href}
+            ref={(el) => {
+              labels.current[i] = el;
+            }}
+            className={styles.word + " " + (i === tip.i ? styles.wordOn : i < tip.i ? styles.before : styles.after)}
+          >
+            {it.label}
+          </span>
+        ))}
+      </span>
+    </nav>
   );
 }

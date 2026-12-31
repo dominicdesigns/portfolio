@@ -40,6 +40,14 @@ export async function pageFetched(path: string) {
   while ((parts[path] ?? 0) < 2 && performance.now() - t0 < 2500) await new Promise((r) => setTimeout(r, 40));
 }
 
+/** Has every picture that is already there drawn together with its page. An iPhone throws unpacked pictures away when
+    a page is put aside, and would otherwise unpack them again a moment after the page is back: they blink in. */
+export function steadyImages() {
+  document.querySelectorAll<HTMLImageElement>("#page-root img").forEach((i) => {
+    if (i.complete && i.naturalWidth && i.decoding !== "sync") i.decoding = "sync";
+  });
+}
+
 /** Swipes to another page; `go` starts the navigation. Both pages are on screen
     together, one lying on the other (globals.css, [data-swipe]), so there is never an empty moment between. */
 export function swipeTo(dir: SwipeDir, go: () => void) {
@@ -58,6 +66,7 @@ export function swipeTo(dir: SwipeDir, go: () => void) {
     },
   };
   going = mine;
+  steadyImages();
   // never hold the screen for a page that is slow to arrive
   setTimeout(mine.arrived, 1500);
   if (plain) return go();

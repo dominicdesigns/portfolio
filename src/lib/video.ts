@@ -24,9 +24,9 @@ export function onFirstFrame(v: HTMLVideoElement, fn: () => void): () => void {
   };
 }
 
-/** Style of the still under a video. Once the video covers it, it is hidden (just after the video has faded in): a light
-    still would show as a thin line around a dark video. */
-export const stillStyle = (covered: boolean) => (covered ? ({ visibility: "hidden", transition: "visibility 0s 200ms" } as const) : undefined);
+/** Style of the still under a video. Once the video has been playing for a second it is hidden: a light still would show at
+    the rounded corners of a dark video. Not sooner, as an iPhone can take a moment to really paint the video. */
+export const stillStyle = (covered: boolean) => (covered ? ({ visibility: "hidden", transition: "visibility 0s 1000ms" } as const) : undefined);
 
 /** Runs `fn` as soon as the visitor scrolls: they are on their way to the videos, so nothing should hold those up.
     Otherwise once the page has loaded and, on Home, the 3D room is built (it marks itself fc-built; 6s at most). */

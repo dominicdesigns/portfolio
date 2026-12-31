@@ -51,7 +51,7 @@ reset()
    Interrupting reverses the running motion instead of jumping. */
 const E={out:'cubic-bezier(.22,1,.36,1)',inout:'cubic-bezier(.65,0,.35,1)'}
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
-let pst='closed',panims=[],hubY=0
+let pst='closed',panims=[],hubY=0,warm=0
 // The Kit card's own timing and curves (components/about/WorkflowKit): a soft lift-off, a quick unfold and a long, gentle
 // settle in 760ms. The card grows out of the button's centre, fading in as it leaves it.
 const FROM='scale(.4)',CLOSE=420,FOLD='cubic-bezier(.4,0,.4,1)'
@@ -67,13 +67,18 @@ const open=()=>{
   if(pst==='closing'&&panims.length){panims.forEach(a=>a.reverse());pst='opening';panims[0].onfinish=pdone;return}
   reset();render();pop.scrollTop=hubY=0;pop.classList.add('open');pst='opening';pop.focus({preventScroll:true})
   if(RM()){pOpened();return}
+  // Safari paints a large layer in tiles, and tiles first painted while the card is already growing can blink or go
+  // missing. So the card is painted once at its full size, unseen, and only then grows.
+  pop.style.opacity='.001';warm=requestAnimationFrame(()=>{warm=requestAnimationFrame(()=>{warm=0;grow()})})}
+const grow=()=>{
   anchor()
   panims=[pop.animate([{transform:FROM},{transform:FROM,offset:.3,easing:E.inout},{transform:'none'}],{duration:760,easing:E.out,fill:'both'}),
     pop.animate([{opacity:0},{opacity:1,offset:.18},{opacity:1}],{duration:760,easing:'linear',fill:'both'})]
-  panims[0].onfinish=pdone}
+  pop.style.opacity='';panims[0].onfinish=pdone}
 const close=()=>{
   if(pst==='closed'||pst==='closing')return
   cta.setAttribute('aria-expanded','false');cta.focus({preventScroll:true})
+  if(warm){cancelAnimationFrame(warm);warm=0;pClosed();pop.style.opacity='';return}
   if(pst==='opening'&&panims.length){panims.forEach(a=>a.reverse());pst='closing';panims[0].onfinish=pdone;return}
   pst='closing'
   if(RM()){pClosed();return}
@@ -84,12 +89,14 @@ const close=()=>{
   panims=[pop.animate([{transform:'translate(0px,0px) scale(1)'},{transform:`translate(${(B.left-P.left).toFixed(1)}px,${(B.top-P.top).toFixed(1)}px) scale(${k.toFixed(4)})`}],{duration:CLOSE,easing:FOLD,fill:'both'}),
     pop.animate([{clipPath:'inset(-64px -64px -64px -64px round 92px)'},{clipPath:'inset(0px 0px 0px 0px round 28px)',offset:.12},{clipPath:`inset(0px 0px ${(P.height-h).toFixed(1)}px 0px round ${(h/2).toFixed(1)}px)`}],{duration:CLOSE,easing:FOLD,fill:'both'}),
     pop.animate([{opacity:1},{opacity:.9,offset:.45},{opacity:.6,offset:.75},{opacity:0}],{duration:CLOSE,easing:'linear',fill:'both'})]
+  // the photo and text are gone before the card reaches the button, so only the plain shape lands on it
+  ;[...pop.children].forEach(c=>panims.push(c.animate([{opacity:1},{opacity:0,offset:.6},{opacity:0}],{duration:CLOSE,easing:'linear',fill:'both'})))
   panims[0].onfinish=pdone}
 const BTN='blue'
 if(BTN==='sec')cta.classList.add('sec')
 cta.onclick=()=>pst==='open'||pst==='opening'?close():open()
 on(window,'keydown',e=>{if(e.key==='Escape'&&pop.classList.contains('open'))close()})
-on(document,'pointerdown',e=>{if(pop.classList.contains('open')&&!pop.contains(e.target)&&!cta.contains(e.target)&&!e.target.closest('.tools'))close()})
+on(document,'pointerdown',e=>{if(pop.classList.contains('open')&&!pop.contains(e.target)&&!cta.contains(e.target)&&!busy&&!st.sent)close()})
 const xBtn=`<button class="x" data-a="close" aria-label="Close">${IC.x}</button>`
 const XD=`<div class="xdock">${xBtn}</div>`
 pop.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a
@@ -432,10 +439,26 @@ on(window,'keydown',e=>{if(!isOpen()||!SK.has(e.key)||e.metaKey||e.ctrlKey||e.al
   const max=pop.scrollHeight-pop.clientHeight,dn=(['PageDown','ArrowDown','End'].includes(e.key))||(e.key===' '&&!e.shiftKey)
   if(max<=1||(dn&&pop.scrollTop>=max-1)||(!dn&&pop.scrollTop<=0))e.preventDefault()},{capture:true})
 const MOB=()=>matchMedia('(max-width:599.98px)').matches
-function place(){const B=cta.getBoundingClientRect(),m=MOB(),top=Math.max(16,Math.round(B.bottom+16))
-  pop.style.top=top+'px';pop.style.maxHeight=`calc(100dvh - ${top+16}px)`
-  pop.style.right=m?'':Math.max(16,Math.round(document.documentElement.clientWidth-B.right))+'px'}
-const replace=()=>{if(pst!=='closed')place()}
+/* the on-screen keyboard: iOS lays it over the page without resizing it, so a card sized to the page ends up partly under
+   the keyboard with nothing to scroll. While it's up, the card fits the part of the screen that is still visible, so its
+   content scrolls and the close button stays in reach. */
+const vv=window.visualViewport
+const kbd=()=>!!vv&&vv.scale<1.05&&document.documentElement.clientHeight-vv.height>120&&pop.contains(document.activeElement)&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)
+let kb=false
+function place(){const B=cta.getBoundingClientRect(),m=MOB(),was=kb;kb=kbd()
+  const top=kb?Math.round(vv.offsetTop+8):Math.max(16,Math.round(B.bottom+16))
+  pop.style.top=top+'px';pop.style.maxHeight=kb?Math.round(vv.height-16)+'px':`calc(100dvh - ${top+16}px)`
+  pop.style.right=m?'':Math.max(16,Math.round(document.documentElement.clientWidth-B.right))+'px'
+  if(kb&&!was)showField()}
+// keeps the field being typed in clear of the card's edges and the close button
+function showField(){const f=document.activeElement;if(!/^(INPUT|TEXTAREA)$/.test(f.tagName)||!pop.contains(f))return
+  const P=pop.getBoundingClientRect(),F=f.getBoundingClientRect(),lo=P.top+72,hi=P.bottom-24
+  if(F.bottom>hi)pop.scrollTop+=F.bottom-hi;else if(F.top<lo)pop.scrollTop-=lo-F.top}
+// a closing card keeps its place: the keyboard leaving at the same time must not move it mid-way
+const replace=()=>{if(pst!=='closed'&&pst!=='closing')place()}
+if(vv){on(vv,'resize',replace);on(vv,'scroll',replace)}
+on(pop,'focusin',()=>{if(kb)requestAnimationFrame(showField)})
+on(pop,'focusout',()=>setTimeout(replace,80))
 on(window,'resize',replace);on(window,'scroll',replace,{passive:true})
 /* Send: posts straight to his inbox through Web3Forms (or the Form URL, if set), then shows the sent state */
 T.sending=T.sending||'Sending…';T.fail=T.fail||'Couldn’t send it right now. Please try again or write to {email}.'
@@ -449,9 +472,9 @@ let busy=false
 function sendIt(f,again){if(busy)return;busy=true
   const b=f.querySelector('.send'),lbl=b.textContent,row=b.closest('.row');let er=row.querySelector('.err.snd');if(er)er.textContent=''
   b.disabled=true;b.textContent=T.sending;b.setAttribute('aria-busy','true')
-  deliver().then(()=>{busy=false;st.sent=true;justSent=true;again(true)}).catch(()=>{busy=false;if(!b.isConnected)return
+  deliver().then(()=>{busy=false;st.sent=true;justSent=true;pop.focus({preventScroll:true});again(true);pop.scrollTop=0;replace()}).catch(()=>{busy=false;if(!b.isConnected)return
     b.disabled=false;b.textContent=lbl;b.removeAttribute('aria-busy')
     if(!er){er=document.createElement('div');er.className='err snd';er.setAttribute('role','alert');row.prepend(er)}
     er.textContent=fill(T.fail,{email:T.email})})}
-return ()=>{OFF.forEach(f=>f());cta.onclick=null;cancelAnimationFrame(playRaf);swAll.forEach(o=>cancelAnimationFrame(o.raf));panims.forEach(a=>{try{a.cancel()}catch(e){}});cta.setAttribute('aria-expanded','false')}
+return ()=>{OFF.forEach(f=>f());cancelAnimationFrame(warm);cta.onclick=null;cancelAnimationFrame(playRaf);swAll.forEach(o=>cancelAnimationFrame(o.raf));panims.forEach(a=>{try{a.cancel()}catch(e){}});cta.setAttribute('aria-expanded','false')}
 }

@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { afterFirstView, afterStill, onFirstFrame, rewind, stillStyle } from "@/lib/video";
 import { afterTurn } from "@/lib/pageNav";
 
-const fill: CSSProperties = { position: "absolute", inset: 0, display: "block", width: "100%", height: "100%", objectFit: "cover" };
+/* 1px past every edge: the frame's height is rarely a whole number of pixels, which left a thin line of its background */
+const fill: CSSProperties = { position: "absolute", inset: -1, display: "block", width: "calc(100% + 2px)", height: "calc(100% + 2px)", maxWidth: "none", objectFit: "cover" };
 
 /* A looping muted video over its still image. The still shows first and stays until the video has a frame to show.
    The video downloads after the page's pictures, only when it is near the screen, and plays only while on it.

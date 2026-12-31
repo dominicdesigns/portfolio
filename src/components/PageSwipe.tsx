@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { HeroImage } from "@/lib/caseHeroes";
-import { CASE_PATHS, afterTurn, cameFromHome, clickDuringTurn, pageFetched, pendingSwipe, swipeArrived, swipeTo } from "@/lib/pageNav";
+import { CASE_PATHS, afterTurn, cameFromHome, clickDuringTurn, pageFetched, pendingSwipe, steadyImages, swipeArrived, swipeTo } from "@/lib/pageNav";
 
 /** Case studies opened from within the site start at the back button, 24px from the top of the screen, with the
     header just above. Measured from the layout, so a running entrance animation doesn't shift it. */
@@ -97,6 +97,12 @@ export default function PageSwipe({ children, heroes }: { children: ReactNode; h
       removeEventListener("pointerdown", warm);
     };
   }, [heroes]);
+
+  // Safari's own Back button and the swipe from the edge of the screen
+  useEffect(() => {
+    window.addEventListener("popstate", steadyImages, true);
+    return () => window.removeEventListener("popstate", steadyImages, true);
+  }, []);
 
   // before the new page's first paint
   useLayoutEffect(() => {

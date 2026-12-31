@@ -336,8 +336,12 @@ html[data-swipe][data-theme="dark"] {
 }
 
 html[data-swipe]::view-transition {
-  background: #000; /* the shade: the page underneath turns slightly see-through over it */
+  background: var(--bg); /* what an iPhone shows behind Safari's own bars */
   pointer-events: none;
+}
+
+html[data-swipe]::view-transition-image-pair(root) {
+  background: #000; /* the shade: the page underneath turns slightly see-through over it */
 }
 
 html[data-swipe]::view-transition-group(*) {
